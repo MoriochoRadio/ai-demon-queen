@@ -47,11 +47,11 @@ async function day(){phase='day';document.body.classList.remove('fight');head();
  const y=g.log[g.log.length-1];if(y)await say(pick(y.win?L.dayWin:L.dayLose));
  if(y){const a=copyFeel(),i=await say(pick(L.askLesson),{choices:Rz.LESSON.map(l=>({n:l.n,t:l.t}))}),l=Rz.lesson(g,i);const run=sure('day',{games:96},p=>{});face(pick(L.learn[l.k]));const x=pick(L.learn[l.k]);more(`<div class="delta">${deltas(a,g).concat(l.spell?['마법을 더 빨리 다시 써요']:[],l.all?['모두와 조금 더 친해졌어요']:[]).map(t=>`<b>${t}</b>`).join('')}</div>`);await say(x);const r=await run;take(g.q,r.q);more('');}
  // 친구
- const c=B.KIND.slice(0,6).map((k,i)=>({n:k.n,t:[ '느리지만 튼튼한 돌 골렘','무너져도 한 번 일어나는 해골','치유사와 마법사를 괴롭히는 박쥐','닿으면 느려지는 슬라임','멀리서 불꽃을 던지는 도깨비불','친구를 치료하는 버섯'][i]+(i>2?', 고르면 오늘 밤 함께 싸움':'')}));
+ const c=B.KIND.slice(0,6).map((k,i)=>({n:k.n,t:[ '느리지만 튼튼한 돌','한 번은 다시 일어남','치유와 마법을 방해','닿으면 느려짐. 오늘 밤 합류','멀리서 불꽃. 오늘 밤 합류','친구를 치료. 오늘 밤 합류'][i]}));
  const k=await say(y?pick(L.askFriend):L.dayDebut[0],{choices:c,two:innerWidth>=innerHeight});Rz.friend(g,k);show.idle([...new Set([0,1,2,g.guest,k])]);show.go({k:'pet',kind:k});await sleep(350);show.heart(k);Snd.play('heart');more(`<div class="delta"><b>${X.j(X.n(k),'과')}의 우정 ${'♥'.repeat(Math.round(g.bond[k]))}</b><b>체력과 힘 +${Math.round(g.bond[k]*4)}%</b></div>`);await say(pick(L.friend[k]));if(k>2)await say(L.guest(k));more('');return dusk();}
 const TRAIT={6:'갑옷, 동료를 감쌈',7:'숨어서 빈틈을 노림',8:'동료를 치유함',9:'한 번에 여럿을 침',10:'멀리서 쏨',11:'훌쩍 뛰어듦'};
 async function dusk(){let C=null;if(camp){const c=camp;camp=null;try{C=await c;take(g.h,C.h);const l=g.log[g.log.length-1];if(l)l.answer=C.after;}catch(e){}}phase='dusk';const p=N.party(g);show.day=.12;Snd.mode('night');show.party(p);show.go({k:'party'});more(`<h3>오늘 밤의 용사들</h3><div class="four">${p.map(k=>`<div><b>${X.n(k)}</b>${TRAIT[k]}</div>`).join('')}</div>${C?`<p>용사들도 연습하고 왔어요. 어젯밤 용사들과 다시 붙으면 이기는 비율이 ${X.pct(C.before)}%에서 ${X.pct(C.after)}%가 됐어요.</p>`:''}`);
- const i=await say(pick(L.askHint),{choices:N.HINTS.map(h=>({n:h.n}))}),ok=Rz.hint(g,i);show.go({k:'her',h:.95});more('');await say(i===0?pick(L.freeHint):pick(ok?L.obey:L.refuse),{next:'밤을 맞이한다'});return night();}
+ const i=await say(pick(L.askHint),{choices:N.HINTS.map(h=>({n:h.n})),two:true}),ok=Rz.hint(g,i);show.go({k:'her',h:.95});more('');await say(i===0?pick(L.freeHint):pick(ok?L.obey:L.refuse),{next:'밤을 맞이한다'});return night();}
 const take=(m,s)=>{for(const k of ['ord','spell','val'])m[k].w.set(s[k].w);};
 // ---- 밤 ----
 let rec=null,job=null,done=null,camp=null;
