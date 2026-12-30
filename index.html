@@ -1,0 +1,45 @@
+<!doctype html>
+<html lang="ko">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<title>마왕 키우기</title>
+<meta name="description" content="초보 마왕 그믐을 키우는 게임. 밤마다 성을 지키고, 지면 왜 졌는지 스스로 알아내 다음 밤에 다르게 싸웁니다.">
+<meta name="theme-color" content="#12303c">
+<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Crect width='32' height='32' rx='7' fill='%2312303c'/%3E%3Cpath d='M21 6a11 11 0 1 0 5 15A9 9 0 0 1 21 6z' fill='%23f9edcd'/%3E%3C/svg%3E">
+<link rel="stylesheet" href="style.css">
+</head>
+<body class="boot">
+<canvas id="gl" aria-hidden="true"></canvas>
+<canvas id="ov" aria-hidden="true"></canvas>
+
+<header id="top">
+  <div id="when"><b id="nightNo">첫째 밤</b><span id="stars" role="img" aria-label="용사 세기 1"></span></div>
+  <svg id="arc" viewBox="0 0 200 44" aria-hidden="true"><path d="M10 38 Q100 -14 190 38"/><circle class="sun" cx="190" cy="38" r="5"/><g id="arcMoon"><circle r="8"/><path d="M2.6-7.4a8 8 0 1 0 0 14.8 6.4 6.4 0 0 1 0-14.8z"/></g></svg>
+  <nav><button id="fast" type="button" hidden>빠르게</button><button id="note" type="button">수첩</button><button id="snd" type="button" aria-pressed="false">소리</button></nav>
+</header>
+
+<section id="title">
+  <h1>마왕<br>키우기</h1>
+  <p>초보 마왕 그믐은 밤마다 용사에게 왕관을 빼앗깁니다.<br>왜 졌는지 함께 되짚고, 어떤 마왕으로 자랄지 가르쳐 주세요.</p>
+  <div class="go"><button id="cont" type="button" hidden>이어서 키우기</button><button id="start" type="button">처음부터 키우기</button></div>
+  <p id="load" role="status">성문을 여는 중</p>
+</section>
+
+<figure id="cam" hidden><figcaption id="bub" role="status" aria-live="polite"></figcaption></figure>
+
+<main id="talk" hidden>
+  <div id="extra"></div>
+  <div id="say"><h2 id="who">그믐</h2><p id="line" aria-live="polite"></p><button id="next" type="button">다음</button></div>
+  <div id="pick" role="group" aria-label="고르기"></div>
+</main>
+
+<dialog id="book"><div id="bookIn"></div></dialog>
+<noscript>이 게임은 자바스크립트가 켜져 있어야 열립니다.</noscript>
+<script src="vendor/three.min.js"></script>
+<script src="kit/mesh.js"></script><script src="kit/toon.js"></script><script src="kit/base-data.js"></script><script src="kit/body.js"></script><script src="kit/hair.js"></script><script src="kit/outfit.js"></script><script src="kit/person.js"></script><script src="kit/motion.js"></script><script src="kit/armor.js"></script><script src="kit/moods.js"></script><script src="kit/geumeum.js"></script>
+<script src="src/battle.js"></script><script src="src/mind.js"></script><script src="src/nights.js"></script><script src="src/raise.js"></script><script src="src/brain.js"></script><script src="src/lines.js"></script>
+<script src="src/castle.js"></script><script src="src/creatures.js"></script><script src="src/show.js"></script><script src="src/flat.js"></script><script src="src/sound.js"></script>
+<script src="data/brains.js"></script><script src="src/main.js"></script>
+</body>
+</html>

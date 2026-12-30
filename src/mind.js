@@ -62,7 +62,7 @@ function value(S,mind){obsV(S,XV,0);return fwd(mind.val,XV,0,HB,0);}
 function probs(S,mind,i){obsM(S,i,X1,0,M1,0);return Array.from(soft(mind.ord,NO,F,X1,0,M1,0,1,null,HB).slice(0,NO));}
 // ---- 점수표. 성격(담력 b, 꾀 c, 정 m, 각 -1~1)이 마왕이 좋아하는 결과를 바꿉니다. ----
 const TASTE0={b:0,c:0,m:0};
-function reward(A,t){return .3*A.dmgH+.2*A.koH-.5*A.crown-(.12+.22*t.m-.06*t.b)*A.dmgM-(.2+.6*t.m-.12*t.b)*A.koM+(.28*t.b)*A.front+(.75*t.c)*A.trick+(.1+.5*t.m)*A.save;}
+function reward(A,t){return .3*A.dmgH+.2*A.koH-.5*A.crown-(.12+.22*t.m-.06*t.b)*A.dmgM-(.2+.6*t.m-.12*t.b)*A.koM+(.28*t.b)*A.front+((t.c>0?2:.6)*t.c)*A.trick+(.1+.5*t.m)*A.save;}
 // ---- 배우기(PPO) ----
 function adam(n){return{m:new Float32Array(n),v:new Float32Array(n),t:0};}
 function optim(mind){return{ord:adam(mind.ord.w.length),spell:adam(mind.spell.w.length),val:adam(mind.val.w.length)};}
@@ -92,7 +92,9 @@ class Trainer{constructor(q,h,o){this.o=Object.assign({batch:48,epochs:2,lr:1.2e
    for(let q=0;q<n;q++){if(!p.M[m0+q])continue;const gl=co*((q===t?1:0)-P[q])+o.ent*P[q]*(Math.log(P[q]+1e-9)+ent);bwd(N,p.X,x0+q*nin,H,q*nh,gl,g);}
    if(++c===mb){apply(N,g,a,o.lr,c,.5);c=0;}}
   if(c>mb/3)apply(N,g,a,o.lr,c,.5);else g.fill(0);}}
+// 깨달음 하나 새기기: 상황 S에서 몬스터 i가 명령 o를 고를 확률을 target까지 올림
+function nudge(q,S,i,o,target){const N=q.ord,H=new Float32Array(NO*HID),g=new Float32Array(N.w.length);obsM(S,i,X1,0,M1,0);if(!M1[o])return 0;let p=0;for(let k=0;k<60;k++){soft(N,NO,F,X1,0,M1,0,1,null,HB);p=P[o];if(p>=target)break;const pr=Array.from(P.slice(0,NO));g.fill(0);let n=0;for(let a=0;a<NO;a++)if(M1[a]){fwd(N,X1,a*F,H,a*HID);bwd(N,X1,a*F,H,a*HID,pr[a]-(a===o?1:0),g);}for(let j=0;j<g.length;j++)n+=g[j]*g[j];n=Math.sqrt(n)+1e-6;for(let j=0;j<g.length;j++)N.w[j]-=.05*g[j]/n;}return p;}
 // 배우지 않고 겨루기만. 이긴 비율
 function duel(q,h,make,n,seed,temp,watch){const R=B.rng(seed);let w=0;for(let g=0;g<n;g++){const S=make(R);while(!S.over){decide(S,S.oppQ||q,0,R,temp||1);decide(S,S.opp||h,1,R,temp||1);for(let k=0;k<STEP&&!S.over;k++)B.tick(S);if(watch)watch(S);}w+=S.win;}return w/n;}
-G.Mind={F,FS,FV,HID,HS,HV,STEP,NO,NSP,nets,net,fwd,cloneMind,obsM,obsH,obsS,obsV,decide,value,probs,reward,Trainer,duel,soft,TASTE0,optim};
+G.Mind={F,FS,FV,HID,HS,HV,STEP,NO,NSP,nets,net,fwd,cloneMind,obsM,obsH,obsS,obsV,decide,value,probs,reward,Trainer,duel,nudge,soft,TASTE0,optim};
 })(typeof globalThis!=='undefined'?globalThis:self);

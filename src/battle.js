@@ -22,7 +22,7 @@ function rng(a){return {s:a>>>0,next(){let t=this.s=(this.s+0x6D2B79F5)|0;t=Math
 const region=(x,y)=>x<WX0?0:x>WX1?4:y<4?1:y<8?2:3;
 function unit(kind,x,y,mul){const K=KIND[kind],hp=K.hp*(mul?mul.hp:1);return{kind,side:K.side,x,y,vx:0,vy:0,hp,max:hp,dmg:K.dmg*(mul?mul.dmg:1),heal:(K.heal||0)*(mul?mul.dmg:1),cd:0,ab:0,root:0,stun:0,slow:0,veil:0,hide:0,down:0,used:0,alive:true,order:0,tgt:-1,face:K.side?1:-1,flash:0,hurtBy:-1,spree:0};}
 // monsters:[kind x4], heroes:[kind x3~4], star: 용사 세기 배율, bond: 몬스터별 배율
-function create(o){const R=rng(o.seed||1),S={R,t:0,k:0,crown:0,over:0,win:0,U:[],nh:o.heroes.length,sp:[2,4,3,5],gcd:0,stars:[],ev:o.rec?[]:null,rec:!!o.rec,
+function create(o){const R=rng(o.seed||1),S={R,t:0,k:0,crown:0,over:0,win:0,U:[],nh:o.heroes.length,sp:[2,4,3,5],haste:o.haste||1,gcd:0,stars:[],ev:o.rec?[]:null,rec:!!o.rec,
   // 배우는 데 쓰는 집계: 이번 1초 동안 일어난 일
   A:{},holder:-1,shots:[],lamp:[0,0,0]};
  const start=[[9,3],[9.5,6],[17,6],[18,9]];
@@ -57,7 +57,7 @@ function hurt(S,i,j,d,how){ // i가 j를 때림. i<0이면 마왕
  if(u.side===1&&u.kind!==6)for(let q=4;q<8;q++){const g=S.U[q];if(g.alive&&g.kind===6&&d2(g,u)<3.2){d*=.85;break;}}
  if(u.veil>0){const s=Math.min(u.veil,d);u.veil-=s;d-=s;if(u.side===0)S.A.save+=s/100;}
  if(d<=0)return 0;d=Math.min(d,u.hp);u.hp-=d;u.flash=.18;u.hide=0;u.hurtBy=i;
- if(u.side===1){S.A.dmgH+=d/100;if(u.x<WX0)S.A.front+=d/100;if(how||u.root>0||u.stun>0)S.A.trick+=d/100;else if(i>=0&&u.foe!==i&&(u.kind===8||u.kind===9||u.kind===10))S.A.trick+=d/140;}else S.A.dmgM+=d/100;
+ if(u.side===1){S.A.dmgH+=d/100;if(u.x<WX0)S.A.front+=d/100;S.A.trick+=(u.kind===8||u.kind===9||u.kind===10?1:u.kind===7?0:-.8)*d/100;}else S.A.dmgM+=d/100;
  if(S.rec){say(S,'hit',i,j,+d.toFixed(1));}
  if(u.hp<=0){
   if(u.kind===1&&!u.used){u.used=1;u.down=6;u.hp=0;say(S,'crumble',i,j);return d;}
@@ -137,7 +137,7 @@ function tick(S){const U=S.U;S.t+=DT;S.k++;
 function fix(u){if(u.x<.3)u.x=.3;if(u.x>W-.3)u.x=W-.3;if(u.y<.4)u.y=.4;if(u.y>H-.4)u.y=H-.4;if(KIND[u.kind].fly)return;
  if(u.x>WX0&&u.x<WX1){for(let w=0;w<2;w++){const a=w?7.5:3.5,b=w?8.5:4.5;if(u.y>a-.25&&u.y<b+.25){const up=u.y-(a-.25),dn=b+.25-u.y,l=u.x-WX0,r=WX1-u.x,m=Math.min(up,dn,l,r);if(m===l)u.x=WX0-.01;else if(m===r)u.x=WX1+.01;else if(m===up)u.y=a-.25;else u.y=b+.25;}}}}
 // 마왕의 마법. s: 0 그림자 손(용사), 1 별똥별(용사), 2 장막(몬스터), 3 부르기(몬스터)
-function cast(S,s,t){if(S.sp[s]>0||S.gcd>0)return false;const u=S.U[t];if(!u||!u.alive||u.down>0)return false;S.sp[s]=SPELL[s].cd;S.gcd=2;say(S,'cast',s,t);
+function cast(S,s,t){if(S.sp[s]>0||S.gcd>0)return false;const u=S.U[t];if(!u||!u.alive||u.down>0)return false;S.sp[s]=SPELL[s].cd*S.haste;S.gcd=2;say(S,'cast',s,t);
  if(s===0){u.root=2.4;u.hide=0;}else if(s===1)S.stars.push({x:u.x,y:u.y,t:1.1});else if(s===2)u.veil=50;else{u.x=CX-1.6;u.y=CY+(S.R.next()-.5)*2;fix(u);}return true;}
 G.Battle={W,H,DT,NIGHT,CROWN,CX,CY,BEDX,BEDY,WX0,WX1,LANE,LY,KIND,SPELL,POST,rng,create,copy,tick,cast,dark,LX,FIRE,region,dist,hitsWall,clearA};
 })(typeof globalThis!=='undefined'?globalThis:self);
