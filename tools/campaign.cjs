@@ -1,5 +1,5 @@
 // 흉내 낸 플레이어가 여러 밤을 키워 봅니다. node tools/campaign.cjs 폴더 스타일 씨앗 밤수
-// 스타일: brave(담력) careful(조심) cunning(꾀) kind(정) random(아무거나) lazy(수업 없이 매번 같은 말) mean(지면 늘 혼냄)
+// 스타일: brave(담력) careful(조심) cunning(꾀) kind(정) random(아무거나) lazy(마법만 가르치고 매번 같은 말) mean(지면 늘 혼냄)
 const {Battle:B,Mind:M,Nights:N,Raise:R,Brain:X,mind}=require('./load.cjs'),fs=require('fs');
 const [d,style,sd,nn]=process.argv.slice(2);const has=fs.existsSync(d+'/heroes.json');
 const h0=mind(has?d+'/heroes.json':d+'/h14.json'),g=N.newGame(null,h0,+sd||1),r=B.rng((+sd||1)*77);
