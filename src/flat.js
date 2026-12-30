@@ -11,7 +11,7 @@ class Flat{
  cast(k){this.S=null;this.rec=null;this.cr=k.filter(x=>x>=0).map((kind,i)=>({kind,i,x:0,y:0}));}
  idle(k){this.cast(k);const P=[[18.2,8.6],[17.2,3.4],[20.4,2.8],[20,9.6],[16.8,10],[21.6,1.6]];this.cr.forEach((c,i)=>{[c.x,c.y]=P[i%6];});}
  party(k){this.cast(k);this.cr.forEach((c,i)=>{c.x=[5.6,5,4.5,3.6][i];c.y=[4.2,5.8,7.4,5][i];});}
- battle(r){this.rec=r;this.S=r.S;this.still=false;this.evi=0;this.acc=0;this.prev=r.S.U.map(u=>[u.x,u.y]);this.pops=[];this.order=[];}
+ battle(r){this.rec=r;this.S=r.S;this.still=false;this.evi=0;this.acc=0;this.prev=r.S.U.map(u=>[u.x,u.y]);this.pops=[];this.order=[];this.orderT=[];}
  freeze(S){this.rec=null;this.S=S;this.still=true;this.acc=0;this.prev=S.U.map(u=>[u.x,u.y]);}
  heart(){}
  pop(i,txt,c,big){const u=this.S.U[i];this.pops.push({x:u.x,y:u.y,t:0,txt,c,big});}

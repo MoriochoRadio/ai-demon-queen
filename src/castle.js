@@ -62,11 +62,11 @@ class Castle{
    wall(15.75,-.18,16.5,.5,3.6);wall(24.25,1.2,.5,3.2,3.9);wall(24.25,10.8,.5,3.2,3.9);put(g,box(.5,1.5,6.6),C.stone,M4(24.25,.75,6));
    wall(15.75,12.2,16.5,.42,.55);wall(3.6,-.15,7.6,.4,.9);wall(3.6,12.15,7.6,.4,.42);
    // 성문 기둥과 앞면 기둥
-   for(const z of [3.9,8.1]){put(g,cyl(.5,.6,2.5,10),C.stone,M4(-.1,1.25,z));put(g,cone(.72,1.1,10),C.navy,M4(-.1,3.05,z));}
    for(const z of [0,4,8,12]){put(g,cyl(.42,.5,z===0?3.9:z===12?1.1:1.35,8),C.stone,M4(7.5,(z===0?3.9:z===12?1.1:1.35)/2,z));}
    // 둥근 달창
    put(g,tor(2.55,.24,Math.PI,28),C.stoneD,M4(24.2,1.6,6,0,Math.PI/2,0));put(g,box(.5,.3,5.5),C.stoneD,M4(24.2,1.5,6));
   },{});
+  this.gate=piece(F,g=>{for(const z of [3.9,8.1]){put(g,cyl(.5,.6,2.5,10),C.stone,M4(-.1,1.25,z));put(g,cone(.72,1.1,10),C.navy,M4(-.1,3.05,z));}},{});
   // 탑
   piece(F,g=>{const tw=(x,z,r,h,c)=>{put(g,cyl(r,r*1.08,h,14),C.stone,M4(x,h/2-.6,z));put(g,cyl(r*1.18,r*1.05,.4,14),C.stoneD,M4(x,h-.6,z));put(g,cone(r*1.35,r*2.4,14),c||C.navy,M4(x,h-.4+r*1.2,z));put(g,ball(.13),C.gold,M4(x,h-.4+r*2.45,z));};tw(24.6,-.3,1.25,6.6);tw(7.5,-.6,1,4.9,C.wine);tw(16,-.9,.8,5.2);tw(24.8,12.4,1.05,5.2,C.wine);},{});
   // 창의 불빛과 창틀
@@ -100,7 +100,7 @@ class Castle{
   this.floor.material.uniforms.lamp.value.set(...this.lamp);this.floor.material.uniforms.day.value=d;this.floor.material.uniforms.fire.value=.92+.08*Math.sin(t*8)+.05*Math.sin(t*13);
   wob(this.fire[0],1);this.fire[1].material.opacity=(.5+.08*Math.sin(t*10))*(1-.6*d);for(const c of this.candles){wob(c[0],1);c[1].material.opacity=.42*(1-.6*d);}
   this.crown.position.y=.92+.05*Math.sin(t*1.6);this.crown.rotation.y=t*.5;this.crown.visible=!o.crownOff;this.stand.visible=!o.standOff;this.crownGlow.material.opacity=o.crownOff?0:.32+.1*Math.sin(t*2);
-  const a=CK.light.amb.value;a.setRGB(.78+.22*d,.86+.14*d,1.01-.02*d);unitAmb.value.setRGB(1.02,1.03+.0*d,1.10-.10*d);CK.light.rim.value.setRGB(.8+.2*d,.95,1.1-.2*d);
+  const a=CK.light.amb.value;a.setRGB(.78+.22*d,.86+.14*d,1.01-.02*d);const w=this.dreamy=(this.dreamy||0)+((o.dream||0)-(this.dreamy||0))*(1-Math.exp(-dt*3));a.lerp(new THREE.Color(.98,.80,1.12),.55*w);unitAmb.value.setRGB(1.02,1.03,1.10-.10*d).lerp(new THREE.Color(1.08,.94,1.2),.6*w);CK.light.rim.value.setRGB(.8+.2*d,.95,1.1-.2*d);
   this.sky.material.color.setRGB(1+.75*d,1+.85*d,1+.9*d);this.moon.material.opacity=1-.75*d;this.halo.material.opacity=.5*(1-.8*d);}
 }
 G.Castle={unitAmb,floorCanvas:()=>floorPaint(raw),Castle,piece,put,M4,ball,box,cyl,cone,cap,tor,mat,X,Z,S0,OX,OZ,C,canvas};
