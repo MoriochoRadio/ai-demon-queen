@@ -44,6 +44,7 @@ function floorPaint(canvas){const K=56,q=G.CK_PLAIN?40/56:80/56;return canvas(24
  g.fillStyle='rgba(16,34,48,.28)';for(const y of [4.5,8.5])g.fillRect(7.5*K,y*K,8*K,.35*K);g.fillRect(7.5*K,0,16.5*K,.4*K);g.fillRect(23.4*K,0,.6*K,12*K);});}
 function skyTex(){return canvas(1024,512,(g,w,h)=>{const q=g.createLinearGradient(0,0,0,h);q.addColorStop(0,'#0d2432');q.addColorStop(.30,'#173d4a');q.addColorStop(.46,'#3b727a');q.addColorStop(.55,'#8fb7a9');q.addColorStop(.60,'#d9dcbf');q.addColorStop(.63,'#5b8d8d');q.addColorStop(1,'#16323e');g.fillStyle=q;g.fillRect(0,0,w,h);const r=CK.rand(4);for(let i=0;i<260;i++){g.globalAlpha=.25+r()*.7;g.fillStyle='#fff6da';g.beginPath();g.arc(r()*w,r()*h*.45,.4+r()*.9,0,7);g.fill();}g.globalAlpha=1;});}
 const glowTex=()=>canvas(128,128,(g)=>{const q=g.createRadialGradient(64,64,0,64,64,64);q.addColorStop(0,'rgba(255,255,255,1)');q.addColorStop(.3,'rgba(255,255,255,.45)');q.addColorStop(1,'rgba(255,255,255,0)');g.fillStyle=q;g.fillRect(0,0,128,128);});
+const unitAmb={value:new THREE.Color(1,1,1)};
 class Castle{
  constructor(){this.scene=new THREE.Scene();this.t=0;this.day=0;this.lamp=[0,0,0];this.mk();}
  glow(p,x,y,z,s,c,a){const m=new THREE.SpriteMaterial({map:this.gt,color:CK.c3(c),transparent:true,opacity:a,blending:THREE.AdditiveBlending,depthWrite:false}),q=new THREE.Sprite(m);q.position.set(x,y,z);q.scale.setScalar(s);p.add(q);return q;}
@@ -99,8 +100,8 @@ class Castle{
   this.floor.material.uniforms.lamp.value.set(...this.lamp);this.floor.material.uniforms.day.value=d;this.floor.material.uniforms.fire.value=.92+.08*Math.sin(t*8)+.05*Math.sin(t*13);
   wob(this.fire[0],1);this.fire[1].material.opacity=(.5+.08*Math.sin(t*10))*(1-.6*d);for(const c of this.candles){wob(c[0],1);c[1].material.opacity=.42*(1-.6*d);}
   this.crown.position.y=.92+.05*Math.sin(t*1.6);this.crown.rotation.y=t*.5;this.crown.visible=!o.crownOff;this.stand.visible=!o.standOff;this.crownGlow.material.opacity=o.crownOff?0:.32+.1*Math.sin(t*2);
-  const a=CK.light.amb.value;a.setRGB(.78+.22*d,.86+.14*d,1.01-.02*d);CK.light.rim.value.setRGB(.8+.2*d,.95,1.1-.2*d);
+  const a=CK.light.amb.value;a.setRGB(.78+.22*d,.86+.14*d,1.01-.02*d);unitAmb.value.setRGB(1.02,1.03+.0*d,1.10-.10*d);CK.light.rim.value.setRGB(.8+.2*d,.95,1.1-.2*d);
   this.sky.material.color.setRGB(1+.75*d,1+.85*d,1+.9*d);this.moon.material.opacity=1-.75*d;this.halo.material.opacity=.5*(1-.8*d);}
 }
-G.Castle={floorCanvas:()=>floorPaint(raw),Castle,piece,put,M4,ball,box,cyl,cone,cap,tor,mat,X,Z,S0,OX,OZ,C,canvas};
+G.Castle={unitAmb,floorCanvas:()=>floorPaint(raw),Castle,piece,put,M4,ball,box,cyl,cone,cap,tor,mat,X,Z,S0,OX,OZ,C,canvas};
 })(typeof globalThis!=='undefined'?globalThis:self);

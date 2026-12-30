@@ -1,6 +1,6 @@
 // 몬스터 여섯과 용사 여섯의 생김새와 움직임. 전투 규칙의 상태를 받아 흉내만 냅니다.
 (function(G){'use strict';
-const CK=G.CK,K=G.Castle,B=G.Battle,T=THREE,{put,M4,ball,box,cyl,cone,cap,tor,piece,C}=K,TAU=Math.PI*2,{clamp}=CK;
+const CK=G.CK,K=G.Castle,B=G.Battle,T=THREE,{put,M4,ball,box,cyl,cone,cap,tor,C}=K,TAU=Math.PI*2,{clamp}=CK,piece=(p,f,o)=>K.piece(p,f,Object.assign({amb:K.unitAmb},o));
 const eyes=(g,x,y,z,r,o)=>{o=o||{};for(const s of [1,-1]){if(o.shut){put(g,tor(r*.8,r*.22,Math.PI,8),o.c||'#2a2036',M4(s*x,y,z,0,s*(o.ry||.25),o.joy?0:Math.PI),0);continue;}put(g,ball(r,12,8),o.c||'#2a2036',M4(s*x,y,z,0,s*(o.ry||.25),0,.82,1.15,.45),0,1);put(g,ball(r*.36,8,6),'#ffffff',M4(s*x+r*.22,y+r*.42,z+r*.42,0,0,0,1,1,.4),0,1);if(o.glow)put(g,ball(r*.55,8,6),o.glow,M4(s*x,y-r*.35,z+r*.32,0,0,0,1,.7,.3),0,1);}};
 const cheeks=(g,x,y,z,r,c)=>{for(const s of [1,-1])put(g,ball(r,10,6),c||'#f29aa5',M4(s*x,y,z,0,s*.35,0,1.25,.7,.25),0,.6);};
 const mouth=(g,y,z,w,c,open)=>open?put(g,ball(w,10,8),c||'#7a2b3c',M4(0,y,z,0,0,0,1,.9,.4),0,1):put(g,tor(w,w*.22,Math.PI,8),c||'#2a2036',M4(0,y+w*.4,z,0,0,Math.PI),0,1);
@@ -40,7 +40,7 @@ let shadowGeo=null,shadowMat=null;
 class Creature{
  constructor(kind,parent,i){this.kind=kind;this.i=i||0;const K0=B.KIND[kind],r=this.r={};this.g=new T.Group();r.body=new T.Group();r.head=new T.Group();r.armL=new T.Group();r.armR=new T.Group();this.tilt=new T.Group();this.g.add(this.tilt);this.tilt.add(r.body);r.body.add(r.head,r.armL,r.armR);MAKE[K0.k](r);this.y0=r.body.position.y;
   if(!shadowGeo){shadowGeo=new T.CircleGeometry(1,20);shadowGeo.rotateX(-Math.PI/2);shadowMat=new T.MeshBasicMaterial({color:0x0b2030,transparent:true,opacity:.32,depthWrite:false});}
-  this.shadow=new T.Mesh(shadowGeo,shadowMat);this.shadow.position.y=.02;this.shadow.scale.setScalar(K0.r*(K0.fly?1.1:1.35));this.g.add(this.shadow);parent.add(this.g);
+  this.shadow=new T.Mesh(shadowGeo,shadowMat);this.shadow.position.y=.02;this.shadow.scale.setScalar(K0.r*(K0.fly?1.1:1.35));this.g.add(this.shadow);const rr=K0.r*(K0.fly?1.1:1.35);this.ring=new T.Mesh(new T.RingGeometry(rr*.95,rr*1.06,32).rotateX(-Math.PI/2),new T.MeshBasicMaterial({color:CK.c3(K0.side?'#ff9a4d':'#7ff0d4'),transparent:true,opacity:0,depthWrite:false}));this.ring.position.y=.035;this.g.add(this.ring);parent.add(this.g);
   // 이 녀석만 번쩍이게: 재질마다 glow를 하나로 묶음
   this.glow=new T.Color(0,0,0);this.mats=[];this.tilt.traverse(o=>{if(o.material&&o.material.uniforms&&o.material.uniforms.glow){o.material.uniforms.glow={value:this.glow};this.mats.push(o.material);}});
   this.x=this.z=0;this.yaw=0;this.ph=kind*1.7+this.i;this.walk=0;this.hit=0;this.atk=0;this.t=0;this.sleep=0;this.scale=1;this.jump=0;}
@@ -63,7 +63,7 @@ class Creature{
   this.tilt.rotation.set((-.30*h+.22*sw+.10*this.walk)*(1-sl),0,wk*.07+(st?.12*Math.sin(t*8):0)+sl*(this.kind===3||k.fly?0:1.25));this.tilt.position.y=sl*(this.kind===3?0:.3)+(o.lift||0);
   const g=this.glow;g.setRGB(h*.30,h*.20,h*.16);if(o.root>0)g.r+=.10,g.b+=.22;if(o.slow>0)g.g+=.12;if(o.night)g.multiplyScalar(1);
   const al=o.hide>0?.35:1;if(al!==this.al){this.al=al;this.tilt.traverse(m=>{if(m.material&&m.material.uniforms&&m.material.uniforms.alpha){m.material.uniforms.alpha.value=al;m.material.transparent=al<1;m.material.needsUpdate=true;}if(m.material&&m.material.defines&&m.material.defines.OUTLINE)m.visible=al===1;});}
-  this.g.scale.setScalar(this.scale*(k.side?1.0:1.02));this.shadow.visible=this.scale>.05;}
+  this.g.scale.setScalar(this.scale*(k.side?1.0:1.02));this.shadow.visible=this.scale>.05;this.ring.material.opacity=o.fight?.62:0;this.ring.visible=!!o.fight;}
 }
 G.Creature=Creature;
 })(typeof globalThis!=='undefined'?globalThis:self);

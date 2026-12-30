@@ -64,7 +64,7 @@ class Show{
  // ---- 한 장면 ----
  update(dt,wind){this.t+=dt;const S=this.S,a=this.S&&!this.still?clamp(this.acc/B.DT,0,1):1;
   this.castle.update(dt,{day:this.day,lamp:S?S.lamp.map(v=>v>=1?1:v*.35):[0,0,0],crownOff:this.crownOff||this.view.k==='her'&&!this.insetOnly,standOff:this.view.k==='her'});
-  for(const c of this.cr){if(S){const u=S.U[c.i],p=this.prev[c.i],hr=c.kind>=6;let x=mix(p[0],u.x,a),y=mix(p[1],u.y,a),o={x,y,yaw:null,stun:u.stun,hide:u.hide,root:u.root,slow:u.slow,down:u.down>0};
+  for(const c of this.cr){if(S){const u=S.U[c.i],p=this.prev[c.i],hr=c.kind>=6;let x=mix(p[0],u.x,a),y=mix(p[1],u.y,a),o={x,y,yaw:null,fight:u.alive&&u.down<=0,stun:u.stun,hide:u.hide,root:u.root,slow:u.slow,down:u.down>0};
     if(Math.hypot(x-c.x,y-c.z)>1.6&&c.kind!==11){c.x=x;c.z=y;}
     const e=u.foe>=0&&S.U[u.foe]&&S.U[u.foe].alive?S.U[u.foe]:null;if(e)o.yaw=Math.atan2(e.x-u.x,e.y-u.y);else{const dx=u.x-p[0],dy=u.y-p[1];if(Math.hypot(dx,dy)>.02)o.yaw=Math.atan2(dx,dy);}
     if(!u.alive){c.out+=dt;if(hr){const t=c.out;if(t<.7){o.lift=Math.sin(t/.7*Math.PI)*1.1;o.stun=1;}else{const r=c.run||(c.run={x:u.x,y:u.y});const r0=B.region(r.x,r.y);let tx=-2.5,ty=6;if(r0===4){const l=r.lane||(r.lane=r.y<4?0:r.y<8?1:2);ty=B.LY[l];tx=Math.abs(r.y-ty)>.5?16.2:15.2;}else if(r0>0){ty=B.LY[r0-1];tx=7;}else if(r.x>7.2)tx=5;const dx=tx-r.x,dy=ty-r.y,d=Math.hypot(dx,dy)||1,v=Math.min(d,5.2*dt);r.x+=dx/d*v;r.y+=dy/d*v;o.x=r.x;o.y=r.y;o.yaw=Math.atan2(dx,dy);if(r.x<-1.6)c.scale=Math.max(.001,c.scale-dt*3);}}
