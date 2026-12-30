@@ -20,9 +20,9 @@ const LESSON=[
  {k:'care',n:'몬스터 돌보기',t:'다친 친구를 먼저 살피는 연습',d:{m:.24},all:.15},
  {k:'spell',n:'마법 공부',t:'마법을 더 빨리 다시 쓰게 됨',d:{},spell:1}];
 function shift(g,d){const t=g.taste;for(const k of ['b','c','m'])if(d[k])t[k]=clamp(t[k]+d[k],-1,1);if(d.trust)g.trust=clamp(g.trust+d.trust,0,1);}
-function talk(g,win,i){const o=(win?WIN:LOSS)[i];shift(g,o.d);if(o.all)g.bond=g.bond.map(x=>Math.min(5,x+o.all));g.talk=o.k;g.replay=o.replay||.5;g.teach=!!o.teach;return o;}
-function lesson(g,i){const o=LESSON[i];shift(g,o.d);g.lesson=i;if(o.spell)g.spell=Math.min(6,(g.spell||0)+1);if(o.all)g.bond=g.bond.map(x=>Math.min(5,x+o.all));return o;}
-function friend(g,k){g.bond[k]=Math.min(5,g.bond[k]+1);g.trust=clamp(g.trust+.01,0,1);if(k>2)g.guest=k;}
+function talk(g,win,i){const o=(win?WIN:LOSS)[i];shift(g,o.d);if(o.all)g.bond=g.bond.map(x=>Math.min(8,x+o.all));g.talk=o.k;g.replay=o.replay||.5;g.teach=!!o.teach;return o;}
+function lesson(g,i){const o=LESSON[i];shift(g,o.d);g.lesson=i;if(o.spell)g.spell=Math.min(6,(g.spell||0)+1);if(o.all)g.bond=g.bond.map(x=>Math.min(8,x+o.all));return o;}
+function friend(g,k){g.bond[k]=Math.min(8,g.bond[k]+1);g.trust=clamp(g.trust+.01,0,1);if(k>2)g.guest=k;}
 function hint(g,i){g.hint=i;const R=B.rng((g.seed^g.night*40503)>>>0);g.obey=i===0||R.next()<.4+.6*g.trust;return g.obey;}
 const calm=g=>{for(const k of ['b','c','m'])g.taste[k]*=.97;}; // 성격은 아주 천천히 가운데로 돌아옴
 // 하루치 배움: 꿈 연습으로 두뇌를 익히고(run), 진 밤이면 이유에서 나온 전술을 꿈에서 시험해 통한 것만 수첩에 적습니다(learn).

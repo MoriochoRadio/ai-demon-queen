@@ -1,4 +1,4 @@
-// FINALE=1 을 붙이면 별 열두 개를 막은 날의 이야기까지 봅니다.
+// FINALE=1 을 붙이면 별 열 개를 막은 날의 이야기까지 봅니다.
 // 페이지를 통째로 열어(jsdom, 평면 화면) 여러 밤을 눌러 가며 끝까지 가 봅니다.
 //   npm i --no-save jsdom && node tests/page.test.cjs [밤수]
 const {JSDOM,VirtualConsole}=require('jsdom'),path=require('path'),assert=require('assert');const R=path.join(__dirname,'..'),want=+process.argv[2]||2;
@@ -11,7 +11,7 @@ const wait=ms=>new Promise(r=>setTimeout(r,ms));
 (async()=>{const d=await open(),w=d.window,$=s=>w.document.querySelector(s),said=[];for(let i=0;i<100&&!w.Game.show;i++)await wait(50);await wait(100);assert(!w.document.body.classList.contains('boot'),'시작 화면이 안 열림');$('#start').click();
  let seed=7;const rnd=n=>(seed=seed*16807%2147483647)%n;const t0=Date.now();let nights=0,lastN=1;
  while(Date.now()-t0<170000){await wait(2);assert.deepEqual(errs,[]);const G=w.Game,s=G.state;if(!s)continue;if(s.night!==lastN){lastN=s.night;nights++;const r=s.log[s.log.length-1];console.log(`밤 ${r.n} ${r.win?'이김':'짐'} ${r.t}초, 별 ${r.star}, 같은 용사 ${r.before}→${r.after}${r.why?' 이유 있음':''}`);assert(r.before>=0&&r.after>=0&&r.use,'기록이 빠짐');if(!r.win)assert(r.why,'진 이유가 없음');}
-  if(process.env.FINALE&&G.phase==='day'){Object.assign(s,{star:12,best:Math.min(s.best,11),bond:[3,3,3,3,3,3]});s.h.ord.w.fill(0);if(said.some(t=>/찻잔/.test(t))){console.log('마지막 이야기 통과');break;}}
+  if(process.env.FINALE&&G.phase==='day'){Object.assign(s,{star:10,best:Math.min(s.best,9),bond:[40,40,40,40,40,40]});s.h.ord.w.fill(0);if(said.some(t=>/찻잔/.test(t))){console.log('마지막 이야기 통과');break;}}
   else if(nights>=want&&G.phase==='day')break;
   if(G.phase==='fight'){for(let i=0;i<20;i++)G.loop(.05);continue;}
   const b=[...w.document.querySelectorAll('#pick button:not(:disabled)')];if(b.length){said.push($('#line').textContent);b[rnd(b.length)].click();}else if(!$('#next').hidden){said.push($('#line').textContent);$('#next').click();}}
