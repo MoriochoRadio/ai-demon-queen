@@ -11,11 +11,11 @@ const KIND=[
  {k:'mallang',n:'말랑',side:0,hp:162,dmg:7,cd:1.0,range:1.2,speed:1.7,r:.55,m:3},
  {k:'horong',n:'호롱',side:0,hp:86,dmg:14,cd:1.4,range:5.5,speed:2.0,r:.4,m:1},
  {k:'pogeun',n:'포근',side:0,hp:117,dmg:5,cd:1.3,range:4.5,speed:1.7,r:.5,m:2,heal:9},
- {k:'knight',n:'기사',side:1,hp:195,dmg:11,cd:1.0,range:1.2,speed:1.75,r:.55,m:5,armor:.35},
- {k:'rogue',n:'도적',side:1,hp:99,dmg:13,cd:.7,range:1.1,speed:2.8,r:.4,m:1},
- {k:'priest',n:'사제',side:1,hp:107,dmg:5,cd:1.25,range:4.5,speed:1.8,r:.45,m:1,heal:11},
- {k:'mage',n:'마법사',side:1,hp:94,dmg:19,cd:2.6,range:6,speed:1.7,r:.45,m:1,splash:1.6},
- {k:'archer',n:'궁수',side:1,hp:99,dmg:13,cd:1.3,range:7,speed:2.0,r:.45,m:1},
+ {k:'knight',n:'기사',side:1,hp:195,dmg:11,cd:1.0,range:1.2,speed:1.75,r:.55,m:5,armor:.27},
+ {k:'rogue',n:'도적',side:1,hp:108,dmg:13,cd:.7,range:1.1,speed:2.8,r:.4,m:1},
+ {k:'priest',n:'사제',side:1,hp:107,dmg:5,cd:1.25,range:4.5,speed:1.8,r:.45,m:1,heal:8.5},
+ {k:'mage',n:'마법사',side:1,hp:101,dmg:19,cd:2.6,range:6,speed:1.7,r:.45,m:1,splash:1.6},
+ {k:'archer',n:'궁수',side:1,hp:104,dmg:13,cd:1.3,range:7,speed:2.0,r:.45,m:1},
  {k:'monk',n:'권사',side:1,hp:146,dmg:9,cd:.55,range:1.1,speed:2.2,r:.45,m:2}];
 const SPELL=[{k:'hand',n:'그림자 손',cd:9},{k:'star',n:'별똥별',cd:13},{k:'veil',n:'장막',cd:11},{k:'call',n:'부르기',cd:12}];
 function rng(a){return {s:a>>>0,next(){let t=this.s=(this.s+0x6D2B79F5)|0;t=Math.imul(t^t>>>15,t|1);t^=t+Math.imul(t^t>>>7,t|61);return((t^t>>>14)>>>0)/4294967296;}};}
@@ -57,7 +57,7 @@ function hurt(S,i,j,d,how){ // i가 j를 때림. i<0이면 마왕
  if(u.side===1&&u.kind!==6)for(let q=4;q<8;q++){const g=S.U[q];if(g.alive&&g.kind===6&&d2(g,u)<3.2){d*=.85;break;}}
  if(u.veil>0){const s=Math.min(u.veil,d);u.veil-=s;d-=s;if(u.side===0)S.A.save+=s/100;}
  if(d<=0)return 0;d=Math.min(d,u.hp);u.hp-=d;u.flash=.18;u.hide=0;u.hurtBy=i;
- if(u.side===1){S.A.dmgH+=d/100;if(u.x<WX0)S.A.front+=d/100;if(how||u.root>0||u.slow>0||u.stun>0)S.A.trick+=d/100;}else S.A.dmgM+=d/100;
+ if(u.side===1){S.A.dmgH+=d/100;if(u.x<WX0)S.A.front+=d/100;if(how||u.root>0||u.stun>0)S.A.trick+=d/100;else if(i>=0&&u.foe!==i&&(u.kind===8||u.kind===9||u.kind===10))S.A.trick+=d/140;}else S.A.dmgM+=d/100;
  if(S.rec){say(S,'hit',i,j,+d.toFixed(1));}
  if(u.hp<=0){
   if(u.kind===1&&!u.used){u.used=1;u.down=6;u.hp=0;say(S,'crumble',i,j);return d;}
