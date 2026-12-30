@@ -6,9 +6,9 @@ const mulOf=L=>.76+.06*(L-1);           // 별 하나에 체력 6%씩
 const HANDI={'6789':0.008,'678a':0.045,'678b':-0.045,'679a':-0.056,'679b':-0.08,'67ab':-0.08,'689a':0.071,'689b':-0.048,'68ab':-0.03,'69ab':-0.049,'789a':0.16,'789b':-0.02,'78ab':0.011,'79ab':0.011,'89ab':0.068};
 const handi=p=>HANDI[p.slice().sort((a,b)=>a-b).map(k=>k.toString(16)).join('')]||0;
 const PLAY=.6;                          // 실제 밤에는 연습 때보다 덜 헤맴(고르기 온도)
-function newGame(q,h,seed){return{v:1,seed:seed>>>0,night:1,star:1,streak:0,best:0,q:M.cloneMind(q),h:M.cloneMind(h),taste:{b:0,c:0,m:0},trust:.35,spell:0,replay:.5,teach:false,talk:'',obey:true,bond:[0,0,0,0,0,0],guest:3,log:[],hint:0,lesson:0,snaps:[],rules:[]};}
-// 처음 만나는 마왕: 보는 눈(첫 층)과 형세 판단은 미리 훈련된 것, 고르는 층은 전부 0. 그래서 첫날은 아무 명령이나 내립니다.
-function novice(q){const m=M.cloneMind(q);for(const k of ['ord','spell']){const n=m[k],vo=n.nin*n.nh+n.nh;n.w.fill(0,vo);}return m;}
+function newGame(q,h,seed){return{v:1,seed:seed>>>0,night:1,star:1,streak:0,best:0,q:q?M.cloneMind(q):blank(seed),h:M.cloneMind(h),taste:{b:0,c:0,m:0},trust:.35,spell:0,replay:.5,teach:false,talk:'',obey:true,bond:[0,0,0,0,0,0],guest:3,log:[],hint:0,lesson:0,snaps:[],rules:[]};}
+// 처음 만나는 마왕의 두뇌: 완전한 백지. 씨앗에서 뽑은 아무 숫자로 채워져 있어 아무 명령이나 내리고, 사람마다 조금씩 다른 그믐이 됩니다.
+function blank(seed){const r=B.rng((seed^0x9e3779b9)>>>0);return M.nets(()=>r.next());}
 function party(g){const R=B.rng(g.seed+g.night*7919),hs=[6,7,8,9,10,11];for(let i=5;i>0;i--){const j=(R.next()*(i+1))|0,t=hs[i];hs[i]=hs[j];hs[j]=t;}return hs.slice(0,4).sort((a,b)=>a-b);}
 const squad=g=>[0,1,2,g.guest];
 function open(g,p,seed,star,rec){const ms=squad(g);return B.create({seed,monsters:ms,heroes:p,star:star+handi(p),bond:ms.map(k=>g.bond[k]),rec,haste:1-.05*(g.spell||0)});}
@@ -81,6 +81,6 @@ function heroTrain(g,qOld,o){o=Object.assign({games:240,lr:5e-3,epochs:5,seed:g.
  return{T,step(){T.batch(make);k+=48;return{done:k>=o.games,games:k};},run(){while(!this.step().done);}};}
 // 같은 용사들이 또 온다면 이길 비율
 function exam(g,q,h,p,star,n,seed,bias){if(bias===undefined)bias=ruleBias(g.rules);return M.duel(q,h,R=>{const ms=squad(g);const S=B.create({seed:(R.next()*4e9)>>>0,monsters:ms,heroes:p,star:mulOf(star)+handi(p),bond:ms.map(k=>g.bond[k]),haste:1-.05*(g.spell||0)});S.bias=bias||null;return S;},n,seed||4242,PLAY);}
-function settle(g,N){const w=N.S.win;g.log.push({n:g.night,star:g.star,win:w,t:+N.S.t.toFixed(1),party:N.party});if(w){if(g.star>g.best)g.best=g.star;g.star=Math.min(12,g.star+1);g.streak=0;}else{g.streak++;if(g.streak>=2&&g.star>1){g.star--;g.streak=0;}}g.night++;return w;}
-G.Nights={ruleBias,following,tactic,keep,prune,seenAt,HANDI,handi,mulOf,PLAY,newGame,novice,party,squad,open,HINTS,hintBias,battle,winP,roll,explain,rehearse,heroTrain,exam,settle};
+function settle(g,N){const w=N.S.win;g.log.push({n:g.night,star:g.star,win:w,t:+N.S.t.toFixed(1),party:N.party});if(w){if(g.star>g.best)g.best=g.star;g.star=Math.min(12,g.star+1);g.streak=0;}else{g.streak++;if(g.streak>=2&&g.star>1)g.star--; /* 두 번째 연패부터는 질 때마다 별 하나씩 약해집니다 */}g.night++;return w;}
+G.Nights={ruleBias,following,tactic,keep,prune,seenAt,HANDI,handi,mulOf,PLAY,newGame,party,squad,open,HINTS,hintBias,battle,winP,roll,explain,rehearse,heroTrain,exam,settle,blank};
 })(typeof globalThis!=='undefined'?globalThis:self);

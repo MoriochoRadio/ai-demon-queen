@@ -30,7 +30,7 @@ function create(o){const R=rng(o.seed||1),S={R,t:0,k:0,crown:0,over:0,win:0,U:[]
  const st=o.star||1,m={hp:st,dmg:1+(st-1)*.7};
  for(let i=0;i<4;i++){const kd=o.heroes[i];if(kd==null){const u=unit(6,-9,6);u.alive=false;u.hp=0;u.kind=-1;S.U.push(u);continue;}S.U.push(unit(kd,.6+.5*R.next(),2.4+i*2.4+R.next()-.5,m));}
  clearA(S);return S;}
-function clearA(S){const A=S.A;A.dmgH=0;A.dmgM=0;A.koH=0;A.koM=0;A.front=0;A.trick=0;A.save=0;A.crown=0;A.deep=0;}
+function clearA(S){const A=S.A;A.dmgH=0;A.dmgM=0;A.koH=0;A.koM=0;A.front=0;A.trick=0;A.save=0;A.crown=0;A.deep=0;A.guard=0;}
 function copy(S){const T=Object.assign({},S);T.R=rng(0);T.R.s=S.R.s;T.U=S.U.map(u=>Object.assign({},u));T.sp=S.sp.slice();T.lamp=S.lamp.slice();T.stars=S.stars.map(s=>Object.assign({},s));T.A=Object.assign({},S.A);T.ev=null;T.rec=false;T.shots=[];return T;}
 const d2=(a,b)=>{const x=a.x-b.x,y=a.y-b.y;return x*x+y*y},dist=(a,b)=>Math.sqrt(d2(a,b));
 function hitsWall(x0,y0,x1,y1){ // 벽 둘(y 3.5~4.5, 7.5~8.5)과 선분
@@ -57,7 +57,7 @@ function hurt(S,i,j,d,how){ // i가 j를 때림. i<0이면 마왕
  if(u.side===1&&u.kind!==6)for(let q=4;q<8;q++){const g=S.U[q];if(g.alive&&g.kind===6&&d2(g,u)<3.2){d*=.85;break;}}
  if(u.veil>0){const s=Math.min(u.veil,d);u.veil-=s;d-=s;if(u.side===0)S.A.save+=s/100;}
  if(d<=0)return 0;d=Math.min(d,u.hp);u.hp-=d;u.flash=.18;u.hide=0;u.hurtBy=i;
- if(u.side===1){S.A.dmgH+=d/100;if(u.x<WX0)S.A.front+=d/100;S.A.trick+=(u.kind===8||u.kind===9||u.kind===10?1:u.kind===7?0:-.8)*d/100;}else S.A.dmgM+=d/100;
+ if(u.side===1){S.A.dmgH+=d/100;if(u.x<WX0)S.A.front+=d/100;else if(u.x>WX1)S.A.guard+=d/100;S.A.trick+=(u.kind===8||u.kind===9||u.kind===10?1:u.kind===7?0:-.8)*d/100;}else S.A.dmgM+=d/100;
  if(S.rec){say(S,'hit',i,j,+d.toFixed(1));}
  if(u.hp<=0){
   if(u.kind===1&&!u.used){u.used=1;u.down=6;u.hp=0;say(S,'crumble',i,j);return d;}

@@ -42,6 +42,7 @@ function floorPaint(canvas){const K=56,q=G.CK_PLAIN?40/56:80/56;return canvas(24
  g.save();g.translate(19.2*K,6*K);g.fillStyle='#a8384f';g.beginPath();g.arc(0,0,2.3*K,0,7);g.fill();g.strokeStyle=C.gold;g.lineWidth=5;g.beginPath();g.arc(0,0,2.12*K,0,7);g.stroke();g.fillStyle='#e9cd8c';g.beginPath();g.arc(0,0,1.25*K,0,7);g.fill();g.fillStyle='#a8384f';g.beginPath();g.arc(.45*K,-.12*K,1.08*K,0,7);g.fill();for(let k=0;k<12;k++){g.save();g.rotate(k*TAU/12);g.fillStyle=C.gold;g.beginPath();g.moveTo(0,-1.98*K);g.lineTo(6,-1.8*K);g.lineTo(0,-1.6*K);g.lineTo(-6,-1.8*K);g.fill();g.restore();}g.restore();
  // 벽 밑 그늘
  g.fillStyle='rgba(16,34,48,.28)';for(const y of [4.5,8.5])g.fillRect(7.5*K,y*K,8*K,.35*K);g.fillRect(7.5*K,0,16.5*K,.4*K);g.fillRect(23.4*K,0,.6*K,12*K);});}
+function dayTex(){return canvas(1024,512,(g,w,h)=>{const q=g.createLinearGradient(0,0,0,h);q.addColorStop(0,'#5b8fb8');q.addColorStop(.36,'#82b3cf');q.addColorStop(.52,'#b4d5dc');q.addColorStop(.60,'#f6ecd2');q.addColorStop(.64,'#b9cdbf');q.addColorStop(1,'#7f9f9d');g.fillStyle=q;g.fillRect(0,0,w,h);const r=CK.rand(9);g.fillStyle='#fffaf0';for(let i=0;i<22;i++){const x=60+r()*(w-120),y=h*(.30+r()*.24),n=3+(r()*4|0),z=3.5+r()*5.5;g.globalAlpha=.5+r()*.3;for(let k=0;k<n;k++){g.beginPath();g.ellipse(x+(k-n/2)*z*1.25,y-(k%2)*z*.3,z*1.15,z*(.55+.2*Math.sin(k*2)),0,0,7);g.fill();}g.fillRect(x-n*z*.72,y,n*z*1.35,z*.35);}g.globalAlpha=1;});}
 function skyTex(){return canvas(1024,512,(g,w,h)=>{const q=g.createLinearGradient(0,0,0,h);q.addColorStop(0,'#0d2432');q.addColorStop(.30,'#173d4a');q.addColorStop(.46,'#3b727a');q.addColorStop(.55,'#8fb7a9');q.addColorStop(.60,'#d9dcbf');q.addColorStop(.63,'#5b8d8d');q.addColorStop(1,'#16323e');g.fillStyle=q;g.fillRect(0,0,w,h);const r=CK.rand(4);for(let i=0;i<260;i++){g.globalAlpha=.25+r()*.7;g.fillStyle='#fff6da';g.beginPath();g.arc(r()*w,r()*h*.45,.4+r()*.9,0,7);g.fill();}g.globalAlpha=1;});}
 const glowTex=()=>canvas(128,128,(g)=>{const q=g.createRadialGradient(64,64,0,64,64,64);q.addColorStop(0,'rgba(255,255,255,1)');q.addColorStop(.3,'rgba(255,255,255,.45)');q.addColorStop(1,'rgba(255,255,255,0)');g.fillStyle=q;g.fillRect(0,0,128,128);});
 const unitAmb={value:new THREE.Color(1,1,1)};
@@ -51,6 +52,7 @@ class Castle{
  mk(){const s=this.scene,F=this.field=new THREE.Group();F.scale.setScalar(S0);F.position.set(-OX*S0,0,-OZ*S0);s.add(F);this.gt=glowTex();
   // 하늘과 달
   this.sky=new THREE.Mesh(new THREE.SphereGeometry(60,32,20),new THREE.MeshBasicMaterial({map:skyTex(),side:THREE.BackSide,depthWrite:false}));this.sky.renderOrder=-9;s.add(this.sky);
+  this.noon=new THREE.Mesh(new THREE.SphereGeometry(59.5,32,20),new THREE.MeshBasicMaterial({map:dayTex(),side:THREE.BackSide,depthWrite:false,transparent:true,opacity:0}));this.noon.renderOrder=-8.5;s.add(this.noon);
   const mt=canvas(256,256,g=>{g.fillStyle=C.moon;g.beginPath();g.arc(128,128,124,0,7);g.fill();g.fillStyle='rgba(222,200,152,.6)';for(const [a,b,r] of [[-.4,-.2,.2],[.35,.3,.15],[.1,-.5,.11],[-.15,.45,.22],[.55,-.15,.09],[.2,-.05,.07]]){g.beginPath();g.arc(128+a*124,128+b*124,r*124,0,7);g.fill();}});
   this.moon=new THREE.Mesh(new THREE.CircleGeometry(5.2,48),new THREE.MeshBasicMaterial({map:mt,transparent:true}));this.moon.position.set(33,11,-16);this.moon.lookAt(-6,3,2);s.add(this.moon);this.halo=this.glow(s,33.5,11,-16.2,26,'#ffe9b8',.5);
   // 땅과 절벽
@@ -101,7 +103,7 @@ class Castle{
   wob(this.fire[0],1);this.fire[1].material.opacity=(.5+.08*Math.sin(t*10))*(1-.6*d);for(const c of this.candles){wob(c[0],1);c[1].material.opacity=.42*(1-.6*d);}
   this.crown.position.y=.92+.05*Math.sin(t*1.6);this.crown.rotation.y=t*.5;this.crown.visible=!o.crownOff;this.stand.visible=!o.standOff;this.crownGlow.material.opacity=o.crownOff?0:.32+.1*Math.sin(t*2);
   const a=CK.light.amb.value;a.setRGB(.78+.22*d,.86+.14*d,1.01-.02*d);const w=this.dreamy=(this.dreamy||0)+((o.dream||0)-(this.dreamy||0))*(1-Math.exp(-dt*3));a.lerp(new THREE.Color(.98,.80,1.12),.55*w);unitAmb.value.setRGB(1.02,1.03,1.10-.10*d).lerp(new THREE.Color(1.08,.94,1.2),.6*w);CK.light.rim.value.setRGB(.8+.2*d,.95,1.1-.2*d);
-  this.sky.material.color.setRGB(1+.75*d,1+.85*d,1+.9*d);this.moon.material.opacity=1-.75*d;this.halo.material.opacity=.5*(1-.8*d);}
+  this.noon.material.opacity=d;this.noon.visible=d>.01;this.moon.material.opacity=1-.86*d;this.halo.material.opacity=.5*(1-.8*d);}
 }
 G.Castle={unitAmb,floorCanvas:()=>floorPaint(raw),Castle,piece,put,M4,ball,box,cyl,cone,cap,tor,mat,X,Z,S0,OX,OZ,C,canvas};
 })(typeof globalThis!=='undefined'?globalThis:self);
