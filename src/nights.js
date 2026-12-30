@@ -43,8 +43,8 @@ function keep(g,r){g.rules=(g.rules||[]).filter(q=>!same(q,r)).concat([r]).slice
 // 오래된 전술은 가끔 다시 시험해 보고, 없는 편이 나으면 지움
 function prune(g,n){const L=g.rules||[];if(!L.length||g.night%3)return null;const k=(g.night/3|0)%L.length,W=L.filter((_,i)=>i!==k);let a=0,b=0;for(const [i,p] of [[6,8,9,10],[6,7,8,11],[7,9,10,11]].entries()){a+=exam(g,g.q,g.h,p,g.star,n||30,70+i);b+=exam(g,g.q,g.h,p,g.star,n||30,70+i,ruleBias(W)||0);}if(b/3>a/3+.04){const r=L[k];g.rules=W;return r;}return null;}
 // 실제 전투를 한 걸음(1.5초)씩. 화면은 step 사이의 tick을 그립니다.
-function battle(g,opts){const o=opts||{},p=party(g),seed=(g.seed*31+g.night*104729)>>>0,S=open(g,p,seed,mulOf(g.star),true),R=B.rng(seed^0x5bd1e995);S.bias=ruleBias(g.rules);
- const N={S,R,party:p,star:g.star,snaps:[],val:[],acts:[],use:new Array(10).fill(0),spells:new Array(4).fill(0),q:0,hint:g.obey?hintBias(g):null};
+function battle(g,opts){const o=opts||{},p=party(g),star=g.star+(g.night===1?1.4:0) /* 첫 밤은 조금 벅차게 */,seed=(g.seed*31+g.night*104729)>>>0,S=open(g,p,seed,mulOf(star),true),R=B.rng(seed^0x5bd1e995);S.bias=ruleBias(g.rules);
+ const N={S,R,party:p,star,snaps:[],val:[],acts:[],use:new Array(10).fill(0),spells:new Array(4).fill(0),q:0,hint:g.obey?hintBias(g):null};
  N.step=()=>{if(S.over)return false;N.snaps.push(B.copy(S));N.val.push(winP(S,g.q));B.clearA(S);const a=M.decide(S,g.q,0,R,PLAY,N.hint);const e=M.decide(S,g.h,1,R,PLAY);N.acts.push({t:S.t,o:a.o,sp:a.sp,e:e.o});a.o.forEach(x=>{if(x>=0)N.use[x]++;});if(a.sp)N.spells[(a.sp-1)>>2]++;return true;};
  N.run=()=>{while(N.step())for(let k=0;k<M.STEP&&!S.over;k++)B.tick(S);return N;};return N;}
 const winP=(S,q)=>1/(1+Math.exp(-2.2*M.value(S,q)));
@@ -76,7 +76,7 @@ function rehearse(g,N,E,o){o=Object.assign({games:240,epochs:6,lr:5e-3,ent:.01,r
   else{let p=p0;if(R.next()<.5){const hs=[6,7,8,9,10,11];for(let i=5;i>0;i--){const j=(R.next()*(i+1))|0,t=hs[i];hs[i]=hs[j];hs[j]=t;}p=hs.slice(0,4);}S=B.create({seed:(R.next()*4e9)>>>0,monsters:ms,heroes:p,star:mul+handi(p)+(R.next()-.3)*.12,bond,haste:1-.05*(g.spell||0)});if(o.focus)o.focus(S,R);}return S;};
  return{T,step(){const r=T.batch(make);k+=48;return{done:k>=o.games,games:k,win:r.win};},run(){while(!this.step().done);}};}
 // 용사들도 지난밤의 마왕을 떠올리며 연습
-function heroTrain(g,qOld,o){o=Object.assign({games:240,lr:3e-3,epochs:4,seed:g.seed+g.night*17},Object.fromEntries(Object.entries(o||{}).filter(e=>e[1]!=null)));const ms=squad(g),bond=ms.map(k=>g.bond[k]);const T=new M.Trainer(qOld,g.h,{learn:1,batch:48,epochs:o.epochs,lr:o.lr,ent:.012,seed:o.seed});let k=0;
+function heroTrain(g,qOld,o){o=Object.assign({games:240,lr:5e-3,epochs:5,seed:g.seed+g.night*17},Object.fromEntries(Object.entries(o||{}).filter(e=>e[1]!=null)));const ms=squad(g),bond=ms.map(k=>g.bond[k]);const T=new M.Trainer(qOld,g.h,{learn:1,batch:48,epochs:o.epochs,lr:o.lr,ent:.012,seed:o.seed});let k=0;
  const make=R=>{const hs=[6,7,8,9,10,11];for(let i=5;i>0;i--){const j=(R.next()*(i+1))|0,t=hs[i];hs[i]=hs[j];hs[j]=t;}return B.create({seed:(R.next()*4e9)>>>0,monsters:ms,heroes:hs.slice(0,4),star:mulOf(g.star)+handi(hs.slice(0,4))+(R.next()-.5)*.1,bond,haste:1-.05*(g.spell||0)});};
  return{T,step(){T.batch(make);k+=48;return{done:k>=o.games,games:k};},run(){while(!this.step().done);}};}
 // 같은 용사들이 또 온다면 이길 비율

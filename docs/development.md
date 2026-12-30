@@ -24,7 +24,7 @@
 
 ```
 npm i --no-save jsdom
-node tests/rules.test.cjs      # 규칙과 배움 11가지, 약 20초
+node tests/rules.test.cjs      # 규칙과 배움 12가지, 약 20초
 node tests/worker.test.cjs     # 뒤에서 도는 계산이 화면의 밤과 같은지
 node tests/page.test.cjs 2     # 페이지를 통째로 열어 두 밤을 눌러 가며 넘겨 보기
 ```

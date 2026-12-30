@@ -53,5 +53,19 @@ const L={
  gone:{m:'ponder',p:'think',t:'예전에 적어 둔 수 하나는 지웠느니라. 다시 해 보니 이제 안 통하더구나.'},
  grew(a,b){return b-a>.25?{m:'triumph',p:'hips',t:`하룻밤 새 이만큼이나! 어젯밤 그 녀석들, 다시 오라고 하거라!`}:b-a>.06?{m:'proud',p:'hips',t:'조금은 나아졌구나. 조금이 쌓이면 마왕이 되는 것이니라.'}:b>=.8?{m:'regal',p:'regal',t:'이미 잘하던 것을 더 단단히 했을 뿐이니라.'}:{m:'pout',p:'crossed',t:'음… 연습했는데도 그대로구나. 배우는 게 늘 앞으로만 가지는 않더구나.'};}
 };
-G.Lines={L,ruleText,j,n,nn,ZONE,SP,act,acted,pct,nightName};
+// 아침의 작은 사건. 정말 그런 일이 있었을 때 한 번씩만 나옵니다. on(g)이 참이면 그날 아침 첫 이야기가 됨
+const wins=g=>g.log.filter(r=>r.win).length,tail=(g,k,w)=>g.log.length>=k&&g.log.slice(-k).every(r=>!!r.win===w),came=(g,k)=>g.log.filter(r=>r.party&&r.party.includes(k)).length;
+const EVENTS=[
+ {k:'first',on:g=>wins(g)===1&&tail(g,1,true),s:[{m:'dere',p:'behind',t:'…어젯밤에 이기고 나서 말이다. 잠이 안 와서 왕관을 세 번이나 닦았느니라.'},{m:'tsun',p:'crossed',t:'웃지 마라! 첫 승리는 원래 그렇게 기념하는 것이니라!'}]},
+ {k:'three',on:g=>tail(g,3,true),s:[{m:'triumph',p:'ohoho',a:'proud',t:'사흘 연속으로 막아 냈다! 이제 용사들이 짐의 이름만 들어도 떨겠구나!'},{m:'ponder',p:'think',t:'…그런데 왜 매일 밤 더 즐거운 얼굴로 오는 것이냐. 저 녀석들, 놀러 오는 것 아니냐?'}]},
+ {k:'lose3',on:g=>tail(g,3,false),s:[{m:'sad',p:'hem',t:'사흘이나 졌구나. 혹시… 짐이 마왕에 안 어울리는 것이냐.'}],pick:[{n:'처음보다 훨씬 늘었어. 수첩을 봐',d:{trust:.08},r:{m:'shy',p:'cheeks',t:'…정말이구나. 첫날 짐은 아무것도 못 골랐는데. 흥, 이제 와서 그만둘 수는 없지!'}},{n:'어울리는 마왕이 되면 되지',d:{trust:.04,b:.10},r:{m:'bark',p:'fists',t:'그래! 어울리지 않으면 어울릴 때까지 하면 되느니라!'}}]},
+ {k:'knight',on:g=>came(g,6)>=3,s:[{m:'pout',p:'crossed',t:'그 기사 녀석, 어제 돌아가면서 성문에 기름칠을 해 주고 갔느니라. 삐걱거린다고.'},{m:'dere',p:'think',t:'…예의 바른 적이로구나. 다음에 오면 조금만 살살 때리라고 해야겠다.'}]},
+ {k:'priest',on:g=>came(g,8)>=4,s:[{m:'curious',p:'think',t:'사제가 두고 간 바구니에 붕대와 과자가 들어 있었느니라. 쪽지에는 "몬스터들 것"이라고 적혀 있더구나.'},{m:'tsun',p:'hips',t:'적의 과자는 안 먹는다! …맛은 있더구나. 짐이 먼저 독이 있나 확인한 것이니라. 네 개쯤.'}]},
+ {k:'trust',on:g=>g.trust>=.75,s:[{m:'shy',p:'behind',a:'shy',t:'요즘은 말이다. 밤이 되면 네가 무슨 말을 해 줄지 먼저 생각하게 되느니라.'},{m:'tsun',p:'crossed',t:'귀, 귀띔 이야기다! 전술 이야기! 다른 뜻은 없느니라!'}]},
+ {k:'cold',on:g=>g.trust<=.2,s:[{m:'pout',p:'crossed',a:'sulk',t:'…너는 짐이 잘한 건 한 번도 말해 주지 않는구나. 짐도 안다. 못하는 거.'}],pick:[{n:'미안해. 잘한 것도 많았어',d:{trust:.12},r:{m:'teary',p:'hem',t:'…그, 그런 말은 진작 해야 하는 법이니라. 바보.'}},{n:'그만큼 기대하니까 그래',d:{trust:.05,b:-.06},r:{m:'ponder',p:'think',t:'기대라. …무거운 말이구나. 하지만 나쁘지 않다.'}}]},
+ {k:'bond',on:g=>g.bond.some(b=>b>=3),s:g=>{const k=g.bond.indexOf(Math.max(...g.bond));return[{m:'laugh',p:'clasp',t:`${j(n(k),'이')} 아침부터 네 발자국 소리만 나면 뛰어나가더구나. 주인은 짐인데!`},{m:'dere',p:'behind',t:'…뭐, 좋은 일이니라. 저 녀석들이 웃으면 성이 조금 덜 추워지거든.'}];}},
+ {k:'rule',on:g=>g.rules&&g.rules.length>=3,s:[{m:'proud',p:'think',t:'수첩이 벌써 세 줄이니라. 모두 진 밤에 얻은 것이지. …지는 것도 아주 쓸모없지는 않구나.'}]},
+ {k:'monk',on:g=>came(g,11)>=4,s:[{m:'fume',p:'fists',t:'권사 녀석이 가면서 "오늘 버티기 좋았어!" 하고 엄지를 들더구나. 적이 왜 칭찬을 하느냐!'},{m:'shy',p:'cheeks',t:'…기분이 좋아서 더 화가 나느니라.'}]},
+ {k:'star6',on:g=>g.best>=6,s:[{m:'regal',p:'regal',t:'별 여섯 개짜리 용사들이라. 처음 왔을 때는 별 하나에도 망토에 숨었는데 말이다.'},{m:'smile',p:'clasp',t:'가끔은 네가 없던 때의 성이 기억나지 않느니라. 아주 가끔.'}]}];
+G.Lines={L,EVENTS,ruleText,j,n,nn,ZONE,SP,act,acted,pct,nightName};
 })(typeof globalThis!=='undefined'?globalThis:self);
