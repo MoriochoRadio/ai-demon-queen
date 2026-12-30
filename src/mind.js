@@ -62,7 +62,7 @@ function value(S,mind){obsV(S,XV,0);return fwd(mind.val,XV,0,HB,0);}
 function probs(S,mind,i){obsM(S,i,X1,0,M1,0);return Array.from(soft(mind.ord,NO,F,X1,0,M1,0,1,null,HB).slice(0,NO));}
 // ---- 점수표. 성격(담력 b, 꾀 c, 정 m, 각 -1~1)이 마왕이 좋아하는 결과를 바꿉니다. ----
 const TASTE0={b:0,c:0,m:0};
-function reward(A,t){return .3*A.dmgH+.2*A.koH-.5*A.crown-(.12+.22*t.m-.06*t.b)*A.dmgM-(.2+.6*t.m-.12*t.b)*A.koM+(.28*t.b)*A.front+(t.b<0?-.55*t.b:0)*A.guard+((t.c>0?2:.6)*t.c)*A.trick+(.1+.5*t.m)*A.save;}
+function reward(A,t){return .3*A.dmgH+.2*A.koH-.5*A.crown-(.12+.22*t.m-.06*t.b)*A.dmgM-(.2+.6*t.m-.12*t.b)*A.koM+(.28*t.b)*A.front+(t.b<0?-.55*t.b:0)*A.guard+((t.c>0?1.4:.6)*t.c)*A.trick+(.1+.5*t.m)*A.save;}
 // ---- 배우기(PPO) ----
 function adam(n){return{m:new Float32Array(n),v:new Float32Array(n),t:0};}
 function optim(mind){return{ord:adam(mind.ord.w.length),spell:adam(mind.spell.w.length),val:adam(mind.val.w.length)};}

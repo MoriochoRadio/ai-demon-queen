@@ -90,7 +90,7 @@ class Castle{
   // 등불 셋(복도)
   this.lamps=B.LY.map((z,i)=>{const g0=new THREE.Group();g0.position.set(B.LX,0,z-(i===0?1.35:1.1));F.add(g0);piece(g0,g=>{put(g,cyl(.05,.08,1.25,8),C.navy,M4(0,.62,0));put(g,box(.36,.06,.36),C.navy,M4(0,1.27,0));put(g,box(.3,.4,.3),'#e8e0c6',M4(0,1.5,0),.7);put(g,cone(.34,.26,4),C.navy,M4(0,1.83,0,0,Math.PI/4,0));},{});const f=this.flame(g0,0,1.5,.17,.6),q=this.glow(g0,0,1.5,.1,3.4,'#ffbe5e',0);return[f,q];});
   // 모닥불
-  piece(F,g=>{for(let i=0;i<5;i++){const a=i*TAU/5;put(g,cyl(.09,.09,1,7),C.wood,M4(3.2+Math.cos(a)*.18,.22,9.2+Math.sin(a)*.18,Math.sin(a)*1.1,0,-Math.cos(a)*1.1));}for(let i=0;i<9;i++){const a=i*TAU/9;put(g,ball(.16,8,6),'#8fa3a8',M4(3.2+Math.cos(a)*.66,.08,9.2+Math.sin(a)*.66));}},{});this.fire=[this.flame(F,3.2,.5,9.2,1.35),this.glow(F,3.2,.7,9.2,5,'#ff9d4a',.55)];
+  piece(F,g=>{for(let i=0;i<5;i++){const a=i*TAU/5;put(g,cyl(.09,.09,1,7),C.wood,M4(3.2+Math.cos(a)*.18,.22,9.2+Math.sin(a)*.18,Math.sin(a)*1.1,0,-Math.cos(a)*1.1));}for(let i=0;i<9;i++){const a=i*TAU/9;put(g,ball(.16,8,6),'#8fa3a8',M4(3.2+Math.cos(a)*.66,.08,9.2+Math.sin(a)*.66));}},{});this.fire=[this.flame(F,3.2,.5,9.2,1.35),this.glow(F,3.2,.7,9.2,5,'#ff9d4a',.55)];this.fire[1].material.depthTest=false; /* 땅에 잘려 줄이 생기지 않게 */
   // 나무와 덤불
   piece(F,g=>{for(const [x,z,q] of [[1.6,.9,1],[4.6,.7,.8]]){put(g,cyl(.13,.2,1.1*q,7),C.wood,M4(x,.5*q,z));put(g,ball(.85*q),'#3e6f68',M4(x,1.5*q,z,0,0,0,1,1.05,1));put(g,ball(.55*q),'#4d8478',M4(x+.4*q,1.15*q,z+.3*q));put(g,ball(.5*q),'#356059',M4(x-.45*q,1.2*q,z+.2*q));}for(const [x,z] of [[6.6,.6],[.8,2.6],[.7,9.9],[5.2,11.6],[6.5,11.5],[1.3,11.5]])put(g,ball(.42),'#457a6c',M4(x,.2,z,0,0,0,1.2,.8,1));},{});
  }

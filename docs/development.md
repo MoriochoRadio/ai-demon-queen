@@ -11,7 +11,7 @@
 | `src/nights.js` | 용사 파티, 귀띔, 실제 밤의 기록, 왜 졌는지 찾기, 전술 수첩, 꿈 연습, 용사들의 연습 |
 | `src/raise.js` | 수업, 친구, 칭찬과 꾸중이 성격과 믿음을 얼마나 바꾸나 |
 | `src/brain.js`, `src/worker.js` | 무거운 계산을 화면과 따로 돌리기 |
-| `src/lines.js` | 그믐의 말. 문장은 미리 쓴 것, 빈칸은 실제 기록 |
+| `src/lines.js`, `src/chat.js` | 그믐의 말. 문장은 미리 쓴 것, 빈칸은 실제 기록 |
 | `src/castle.js`, `src/creatures.js`, `src/show.js` | 성, 몬스터와 용사, 카메라와 효과(three.js) |
 | `src/flat.js` | 3D를 못 쓰는 기기를 위한 평면 화면. 주소 뒤에 `?flat`을 붙이면 볼 수 있습니다 |
 | `src/main.js` | 하루의 흐름과 화면 |
@@ -24,7 +24,7 @@
 
 ```
 npm i --no-save jsdom
-node tests/rules.test.cjs      # 규칙과 배움 12가지, 약 20초
+node tests/rules.test.cjs      # 규칙과 배움, 말 14가지, 약 20초
 node tests/worker.test.cjs     # 뒤에서 도는 계산이 화면의 밤과 같은지
 node tests/page.test.cjs 2     # 페이지를 통째로 열어 두 밤을 눌러 가며 넘겨 보기
 ```

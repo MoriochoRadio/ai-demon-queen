@@ -1,7 +1,7 @@
 // 보여 주기: 성 하나, 그믐 하나, 전투 하나. 화면(ui.js)이 시키는 대로 카메라와 배우를 움직입니다.
 (function(G){'use strict';
 const CK=G.CK,B=G.Battle,K=G.Castle,T=THREE,{clamp,mix}=CK,S0=K.S0,V=(x,y,z)=>new T.Vector3(x,y,z),W=(x,y,h)=>V(K.X(x),(h||0)*S0,K.Z(y));
-const YAW=-Math.PI/3,ORD=['앞뜰','위 복도','가운데 복도','아래 복도','왕좌 앞'];
+const PX=18.7,YAW=-Math.PI/3,ORD=['앞뜰','위 복도','가운데 복도','아래 복도','왕좌 앞'];
 const ease=(a,b,k,dt)=>a+(b-a)*(1-Math.exp(-dt*k));
 class Show{
  constructor(canvas,over,renderer){this.cv=canvas;this.ov=over;this.g2=over&&over.getContext('2d');
@@ -15,14 +15,14 @@ class Show{
  aim(view){const f=this.free||{x:0,y:0,w:this.w,h:this.h},asp=this.w/this.h,o={fov:30};const k=view.k;let dir,at,pts,up=V(0,1,0),roll=0;
   if(k==='battle'||k==='title'||k==='moment'){const land=f.w>f.h*1.12;at=W(12,6);dir=land?V(-.10,1.02,.92):V(-1.0,1.12,.0);if(k==='title')dir=land?V(-.62,.52,.92):V(-1,.62,.42);dir.normalize();o.fov=land?28:34;pts=[];const hh=land?1.5:1.2;for(const x of [k==='title'?-.5:.2,24])for(const y of [.2,11.9])pts.push(W(x,y),W(x,y,x>1||k==='title'?hh:0));if(land)pts.push(W(20,.2,3.3),W(8,.2,3.0));else pts.push(W(24,2,3.2),W(24,10,3.2));if(k==='title')pts.push(W(24.6,-.3,8.6),W(7.5,-.6,7));}
   else if(k==='her'){const s=view.h||.92;at=V(0,1.79-s/2,0);const a=YAW+(view.a||.10);dir=V(Math.sin(a),view.up==null?.10:view.up,Math.cos(a)).normalize();o.fov=26;pts=[V(0,at.y+s/2,0),V(0,at.y-s/2,0)];const q=V(Math.cos(a),0,-Math.sin(a));pts.push(at.clone().addScaledVector(q,.30),at.clone().addScaledVector(q,-.30));}
-  else if(k==='pet'){const c=this.cr.find(c=>c.kind===view.kind);at=c?W(c.x,c.z,.7):W(20,9,.7);dir=(f.w>f.h?V(-.62,.30,.72):V(.10,.55,.85)).normalize();o.fov=28;pts=[at.clone().add(V(0,.95,0)),at.clone().add(V(0,-.62,0)),at.clone().add(V(.7,0,0)),at.clone().add(V(-.7,0,0))];}
+  else if(k==='pet'){const c=this.cr.find(c=>c.kind===view.kind);at=c?W(c.x,c.z,.7):W(20,9,.7);dir=(f.w>f.h?V(-.62,.30,.72):V(.10,.36,.92)).normalize();o.fov=28;pts=[at.clone().add(V(0,.95,0)),at.clone().add(V(0,-.62,0)),at.clone().add(V(.7,0,0)),at.clone().add(V(-.7,0,0))];}
   else if(k==='party'){at=W(4.2,6,.7);dir=V(-.62,.36,.80).normalize();o.fov=28;pts=[W(2,3),W(6.4,9),W(2,3,1.8),W(6.4,9,1.8),W(2,9),W(6.4,3,1.9)];}
   if(k==='moment'){const u=view.at||[12,6];at=W(u[0],u[1],.6);const land=f.w>f.h*1.12;pts=[W(u[0]-3.6,u[1]-2.4),W(u[0]+3.6,u[1]+2.4),W(u[0]+3.6,u[1]-2.4,1.2),W(u[0]-3.6,u[1]+2.4,1.2)];if(!land)dir=V(-1,.95,.25).normalize();}
   const c=this._c||(this._c=new T.PerspectiveCamera());c.fov=o.fov;c.aspect=asp;c.near=.05;c.far=140;c.clearViewOffset();c.updateProjectionMatrix();
   const box=d=>{c.position.copy(at).addScaledVector(dir,d);c.up.copy(up);c.lookAt(at);c.updateMatrixWorld(true);let x0=9e9,x1=-9e9,y0=9e9,y1=-9e9;for(const p of pts){const v=p.clone().project(c),x=(v.x+1)/2*this.w,y=(1-v.y)/2*this.h;if(v.z>1)return null;x0=Math.min(x0,x);x1=Math.max(x1,x);y0=Math.min(y0,y);y1=Math.max(y1,y);}return[x0,y0,x1,y1];};
   let lo=.6,hi=60;for(let i=0;i<26;i++){const d=(lo+hi)/2,b=box(d);if(!b||b[2]-b[0]>f.w*.97||b[3]-b[1]>f.h*.97)lo=d;else hi=d;}const b=box(hi);
   return{p:c.position.clone(),at:at.clone(),fov:o.fov,ox:(b[0]+b[2])/2-(f.x+f.w/2),oy:(b[1]+b[3])/2-(f.y+f.h/2)};}
- go(view,cut){this.view=view;if(view.k==='pet'){const c=this.cr.find(c=>c.kind===view.kind);if(c){c.x=c.want[0]=17.6;c.z=c.want[1]=6;c.next=99;}}if(cut)this.cur=null;}
+ go(view,cut){this.view=view;if(view.k==='pet'){const c=this.cr.find(c=>c.kind===view.kind);if(c){c.x=c.want[0]=PX;c.z=c.want[1]=6;c.next=99;}}if(cut)this.cur=null;}
  camera(dt){const g=this.aim(this.view),c=this.cam;if(!this.cur)this.cur=g;else{const u=this.cur,k=this.view.k==='battle'?3.2:3.6;const e=1-Math.exp(-dt*k);u.p.lerp(g.p,e);u.at.lerp(g.at,e);u.fov+=(g.fov-u.fov)*e;u.ox+=(g.ox-u.ox)*e;u.oy+=(g.oy-u.oy)*e;}
   const u=this.cur;c.fov=u.fov;c.aspect=this.w/this.h;c.position.copy(u.p);const s=this.shake=Math.max(0,this.shake-dt*2.6);if(s&&!this.calm){c.position.x+=Math.sin(this.t*70)*s*.05;c.position.y+=Math.cos(this.t*83)*s*.05;}c.lookAt(u.at);c.setViewOffset(this.w,this.h,u.ox,u.oy,this.w,this.h);c.updateProjectionMatrix();c.updateMatrixWorld(true);}
  proj(x,y,h){const v=W(x,y,h).project(this.cam);return[(v.x+1)/2*this.w,(1-v.y)/2*this.h,v.z];}
@@ -73,11 +73,11 @@ class Show{
     if(u.alive&&u.side===0&&u.order===9&&u.foe<0&&Math.hypot(u.x-B.BEDX,u.y-B.BEDY)<1.6)o.sleep=.6;
     if(c.jumpT>0){c.jumpT-=dt;o.lift=Math.sin((1-c.jumpT/.35)*Math.PI)*1.2;}c.update(dt,o);}
    else{ // 낮의 어슬렁거림, 용사들의 행진
-    c.next-=dt;if(c.next<0&&!c.march){c.next=2+Math.random()*4;const h=c.home;c.want=[h[0]+(Math.random()-.5)*2.2,h[1]+(Math.random()-.5)*1.6];}const dx=c.want[0]-c.x,dy=c.want[1]-c.z,d=Math.hypot(dx,dy),v=Math.min(d,(c.march?3.4:1.1)*dt),o={x:c.x+(d>.03?dx/d*v:0),y:c.z+(d>.03?dy/d*v:0),yaw:d>.12?Math.atan2(dx,dy):(this.view.k==='pet'&&this.view.kind===c.kind?-.7:c.march?(c.face==null?-.55:c.face):null)};if(c.jumpT>0){c.jumpT-=dt;o.lift=Math.sin((1-c.jumpT/.35)*Math.PI)*.6;}c.update(dt,o);}}
+    c.next-=dt;if(c.next<0&&!c.march){c.next=2+Math.random()*4;const h=c.home;c.want=[h[0]+(Math.random()-.5)*2.2,h[1]+(Math.random()-.5)*1.6];}const dx=c.want[0]-c.x,dy=c.want[1]-c.z,d=Math.hypot(dx,dy),v=Math.min(d,(c.march?3.4:1.1)*dt),o={x:c.x+(d>.03?dx/d*v:0),y:c.z+(d>.03?dy/d*v:0),yaw:d>.12?Math.atan2(dx,dy):(this.view.k==='pet'&&this.view.kind===c.kind?(this.free&&this.free.w>this.free.h?-.7:.05):c.march?(c.face==null?-.55:c.face):null)};if(c.jumpT>0){c.jumpT-=dt;o.lift=Math.sin((1-c.jumpT/.35)*Math.PI)*.6;}c.update(dt,o);}}
   for(let i=this.fx.length-1;i>=0;i--){const q=this.fx[i];q.t+=dt/q.life;if(q.t>=1){this.kill(q);this.fx.splice(i,1);}else q.f&&q.f(q.t,q.o);}
   for(let i=this.pops.length-1;i>=0;i--){const p=this.pops[i];p.t+=dt;if(p.t>(p.big?1.5:.9))this.pops.splice(i,1);}
   this.camera(dt);
-  const hv=this.view.k==='her';this.castle.gate.visible=this.view.k==='title'||this.view.k==='battle'&&this.free&&this.free.w>this.free.h*1.12;for(const c of this.cr){let v=true;if(hv){const a=this.cam.position,wx=K.X(c.x),wz=K.Z(c.z),L=a.x*a.x+a.z*a.z,q=clamp((wx*a.x+wz*a.z)/L,0,1.25);v=q<=.02||Math.hypot(wx-a.x*q,wz-a.z*q)>1.0;}else if(this.view.k==='pet')v=c.kind===this.view.kind||Math.hypot(c.x-17.6,c.z-6)>3.4;c.g.visible=v;}
+  const hv=this.view.k==='her';this.P.group.visible=this.view.k!=='pet';this.castle.gate.visible=this.view.k==='title'||this.view.k==='battle'&&this.free&&this.free.w>this.free.h*1.12;for(const c of this.cr){let v=true;if(hv){const a=this.cam.position,wx=K.X(c.x),wz=K.Z(c.z),L=a.x*a.x+a.z*a.z,q=clamp((wx*a.x+wz*a.z)/L,0,1.25);v=q<=.02||Math.hypot(wx-a.x*q,wz-a.z*q)>1.0;}else if(this.view.k==='pet')v=c.kind===this.view.kind||c.z<6.5&&Math.hypot(c.x-PX,c.z-6)>2.6;c.g.visible=v;}
   {const mo=this.castle.moon,ha=this.castle.halo,k=this.view.k;if(k==='title'||hv){const f=this.free,nx=((f.x+f.w*(k==='title'?(this.w>this.h?.16:.5):.24))/this.w*2-1),ny=1-(f.y+f.h*(k==='title'?(this.w>this.h?.20:-.10):.22))/this.h*2,v=V(nx,ny,.5).unproject(this.cam).sub(this.cam.position).normalize();mo.position.copy(this.cam.position).addScaledVector(v,46);const s=Math.tan(this.cam.fov*Math.PI/360)*46/5.2*(k==='title'?.30:.62);mo.scale.setScalar(s);ha.scale.setScalar(26*s);}else{mo.position.set(33,11,-16);mo.scale.setScalar(1);ha.scale.setScalar(26);}mo.lookAt(this.cam.position);ha.position.copy(mo.position).addScaledVector(V(0,0,0).copy(mo.position).sub(this.cam.position).normalize(),.5);}
   // 그믐: 전투 때는 위험한 곳을, 이야기할 때는 우리를 봄
   const m=this.m;if(this.view.k==='her'||!this.inset)m.look=this.cam.position;else{m.look=this.cam2.position.clone();if(this.focus){const f=W(this.focus[0],this.focus[1],.6);m.look.addScaledVector(f.sub(m.look),.10);}}{const b=this.P.bones.crown0;if(b){const k=1-(this.dignity||0);b.rotation.set(.10*k,0,-.42*k);b.position.y=b.userData.y0==null?(b.userData.y0=b.position.y):b.userData.y0-.004*k;}}m.update(dt,wind||{x:.12*Math.sin(this.t*.7),z:.10*Math.cos(this.t*.5)});}
