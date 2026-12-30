@@ -61,6 +61,7 @@ button{font:inherit;color:inherit;cursor:pointer;border:0;background:none;border
 .versus em{font-style:normal;color:var(--gold)}
 .delta{display:flex;flex-wrap:wrap;gap:4px 16px;font-size:15px}
 .delta b{font-weight:400;color:var(--gold)}
+.rule{font:600 17px/1.5 var(--disp)}#extra .rule{font-size:18px;color:var(--moon)}#extra .rule+p{opacity:.9}
 .four{display:grid;grid-template-columns:repeat(4,1fr);gap:4px 10px;font-size:14px;line-height:1.4}
 .four b{display:block;font:600 16px var(--disp);color:#ffcf9a}
 

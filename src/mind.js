@@ -56,8 +56,8 @@ function soft(N,n,nin,X,x0,M,m0,temp,bias,h){let mx=-1e9;for(let o=0;o<n;o++){if
 function pick(n,r){let c=0,last=0;for(let o=0;o<n;o++){if(P[o]<=0)continue;c+=P[o];last=o;if(r<c)return o;}return last;}
 const HB=new Float32Array(64),X1=new Float32Array(NO*F),M1=new Uint8Array(NO),X2=new Float32Array(NSP*FS),M2=new Uint8Array(NSP),XV=new Float32Array(FV);
 // 한쪽이 한 번 생각하기(연습이 아닌 실제 전투용). hint(i,o)는 플레이어의 귀띔
-function decide(S,mind,side,R,temp,hint){const out={o:[],sp:0};for(let i=side?4:0;i<(side?8:4);i++){const u=S.U[i];if(!u.alive||u.down>0){out.o.push(-1);continue;}(side?obsH:obsM)(S,i,X1,0,M1,0);let b=null;if(hint){b=[];for(let o=0;o<NO;o++)b.push(hint.order(S,i,o));}soft(mind.ord,NO,F,X1,0,M1,0,temp,b,HB);u.order=pick(NO,R.next());out.o.push(u.order);}
- if(!side&&obsS(S,X2,0,M2,0)){let b=null;if(hint&&hint.spell){b=[];for(let c=0;c<NSP;c++)b.push(hint.spell(S,c));}soft(mind.spell,NSP,FS,X2,0,M2,0,temp,b,HB);const c=pick(NSP,R.next());if(c)B.cast(S,(c-1)>>2,((c-1)>>2)<2?4+((c-1)&3):(c-1)&3);out.sp=c;}return out;}
+function decide(S,mind,side,R,temp,hint){const rb=side?null:S.bias;const out={o:[],sp:0};for(let i=side?4:0;i<(side?8:4);i++){const u=S.U[i];if(!u.alive||u.down>0){out.o.push(-1);continue;}(side?obsH:obsM)(S,i,X1,0,M1,0);let b=null;if(hint||rb){b=[];for(let o=0;o<NO;o++)b.push((hint?hint.order(S,i,o):0)+(rb?rb.order(S,i,o):0));}soft(mind.ord,NO,F,X1,0,M1,0,temp,b,HB);u.order=pick(NO,R.next());out.o.push(u.order);}
+ if(!side&&obsS(S,X2,0,M2,0)){let b=null;if(hint&&hint.spell||rb){b=[];for(let c=0;c<NSP;c++)b.push((hint&&hint.spell?hint.spell(S,c):0)+(rb?rb.spell(S,c):0));}soft(mind.spell,NSP,FS,X2,0,M2,0,temp,b,HB);const c=pick(NSP,R.next());if(c)B.cast(S,(c-1)>>2,((c-1)>>2)<2?4+((c-1)&3):(c-1)&3);out.sp=c;}return out;}
 function value(S,mind){obsV(S,XV,0);return fwd(mind.val,XV,0,HB,0);}
 function probs(S,mind,i){obsM(S,i,X1,0,M1,0);return Array.from(soft(mind.ord,NO,F,X1,0,M1,0,1,null,HB).slice(0,NO));}
 // ---- 점수표. 성격(담력 b, 꾀 c, 정 m, 각 -1~1)이 마왕이 좋아하는 결과를 바꿉니다. ----
@@ -74,7 +74,7 @@ class Trainer{constructor(q,h,o){this.o=Object.assign({batch:48,epochs:2,lr:1.2e
  batch(make){const o=this.o,R=this.R,po=this.po,ps=this.ps;po[0].k=po[1].k=ps.k=0;let k=0,wins=0,sum={frontT:0};const L0=o.learn!==1,L1=o.learn!==0;
   for(let g=0;g<o.batch;g++){const S=make(R),opp=S.opp;const hm=opp||this.m[1];
    while(!S.over){B.clearA(S);if(L0||L1){obsV(S,this.VX,k*FV);for(let s=0;s<2;s++)if(s?L1:L0)this.V[s][k]=fwd(this.m[s].val,this.VX,k*FV,HB,0);}
-    for(let s=0;s<2;s++){const Ls=s?L1&&!opp:L0,p=po[s],N=(s?hm:S.oppQ||this.m[0]).ord;for(let i=s*4;i<s*4+4;i++){const u=S.U[i];if(!u.alive||u.down>0)continue;const X=Ls?p.X:X1,x0=Ls?p.k*NO*F:0,M=Ls?p.M:M1,m0=Ls?p.k*NO:0;(s?obsH:obsM)(S,i,X,x0,M,m0);soft(N,NO,F,X,x0,M,m0,1,null,HB);const a=pick(NO,R.next());u.order=a;if(Ls){p.a[p.k]=a;p.lp[p.k]=Math.log(P[a]);p.st[p.k]=k;p.k++;}}}
+    for(let s=0;s<2;s++){const Ls=s?L1&&!opp:L0,p=po[s],N=(s?hm:S.oppQ||this.m[0]).ord;for(let i=s*4;i<s*4+4;i++){const u=S.U[i];if(!u.alive||u.down>0)continue;const X=Ls?p.X:X1,x0=Ls?p.k*NO*F:0,M=Ls?p.M:M1,m0=Ls?p.k*NO:0;(s?obsH:obsM)(S,i,X,x0,M,m0);soft(N,NO,F,X,x0,M,m0,1,null,HB);let a=pick(NO,R.next());const f=S.force;if(f&&!s&&f.i===i&&f.steps>0&&P[f.o]>1e-6){a=f.o;f.steps--;}u.order=a;if(Ls){p.a[p.k]=a;p.lp[p.k]=Math.log(P[a]);p.st[p.k]=k;p.k++;}}}
     {const X=L0?ps.X:X2,x0=L0?ps.k*NSP*FS:0,M=L0?ps.M:M2,m0=L0?ps.k*NSP:0;if(obsS(S,X,x0,M,m0)){soft((S.oppQ||this.m[0]).spell,NSP,FS,X,x0,M,m0,1,null,HB);const c=pick(NSP,R.next());if(L0){ps.a[ps.k]=c;ps.lp[ps.k]=Math.log(P[c]);ps.st[ps.k]=k;ps.k++;}if(c)B.cast(S,(c-1)>>2,((c-1)>>2)<2?4+((c-1)&3):(c-1)&3);}}
     for(let q=0;q<STEP&&!S.over;q++)B.tick(S);
     const e=S.over?(S.win?1:-1):0;this.r[0][k]=reward(S.A,o.taste)+e;this.r[1][k]=-reward(S.A,TASTE0)-e;this.end[k]=S.over;k++;}
@@ -92,9 +92,7 @@ class Trainer{constructor(q,h,o){this.o=Object.assign({batch:48,epochs:2,lr:1.2e
    for(let q=0;q<n;q++){if(!p.M[m0+q])continue;const gl=co*((q===t?1:0)-P[q])+o.ent*P[q]*(Math.log(P[q]+1e-9)+ent);bwd(N,p.X,x0+q*nin,H,q*nh,gl,g);}
    if(++c===mb){apply(N,g,a,o.lr,c,.5);c=0;}}
   if(c>mb/3)apply(N,g,a,o.lr,c,.5);else g.fill(0);}}
-// 깨달음 하나 새기기: 상황 S에서 몬스터 i가 명령 o를 고를 확률을 target까지 올림
-function nudge(q,S,i,o,target){const N=q.ord,H=new Float32Array(NO*HID),g=new Float32Array(N.w.length);obsM(S,i,X1,0,M1,0);if(!M1[o])return 0;let p=0;for(let k=0;k<60;k++){soft(N,NO,F,X1,0,M1,0,1,null,HB);p=P[o];if(p>=target)break;const pr=Array.from(P.slice(0,NO));g.fill(0);let n=0;for(let a=0;a<NO;a++)if(M1[a]){fwd(N,X1,a*F,H,a*HID);bwd(N,X1,a*F,H,a*HID,pr[a]-(a===o?1:0),g);}for(let j=0;j<g.length;j++)n+=g[j]*g[j];n=Math.sqrt(n)+1e-6;for(let j=0;j<g.length;j++)N.w[j]-=.05*g[j]/n;}return p;}
 // 배우지 않고 겨루기만. 이긴 비율
 function duel(q,h,make,n,seed,temp,watch){const R=B.rng(seed);let w=0;for(let g=0;g<n;g++){const S=make(R);while(!S.over){decide(S,S.oppQ||q,0,R,temp||1);decide(S,S.opp||h,1,R,temp||1);for(let k=0;k<STEP&&!S.over;k++)B.tick(S);if(watch)watch(S);}w+=S.win;}return w/n;}
-G.Mind={F,FS,FV,HID,HS,HV,STEP,NO,NSP,nets,net,fwd,cloneMind,obsM,obsH,obsS,obsV,decide,value,probs,reward,Trainer,duel,nudge,soft,TASTE0,optim};
+G.Mind={F,FS,FV,HID,HS,HV,STEP,NO,NSP,nets,net,fwd,cloneMind,obsM,obsH,obsS,obsV,decide,value,probs,reward,Trainer,duel,soft,TASTE0,optim};
 })(typeof globalThis!=='undefined'?globalThis:self);

@@ -8,6 +8,8 @@ const n=k=>k<0?'누군가':B.KIND[k].n;
 const ZONE=['앞뜰','위 복도','가운데 복도','아래 복도','왕좌 앞'];
 const act=(o,t)=>o===0?'앞뜰로 나가게':o<4?ZONE[o]+'를 막게':o===4?'왕좌 앞을 지키게':o<9?j(n(t),'을')+' 쫓게':'물러나 쉬게';
 const acted=(o,t)=>o===0?'앞뜰로 나갔다면':o<4?ZONE[o]+'를 막았다면':o===4?'왕좌 앞을 지켰다면':o<9?j(n(t),'을')+' 쫓았다면':'잠깐 물러나 쉬었다면';
+const doing=(o,t)=>o===0?'앞뜰로 나간다':o<4?ZONE[o]+'를 막는다':o===4?'왕좌 앞을 지킨다':o<9?j(n(t),'을')+' 쫓는다':'물러나 쉰다';
+const when=r=>`${j(n(r.who),'이')} ${r.zone===0?'앞뜰에 있으면':r.zone===4?'왕좌 앞까지 오면':ZONE[r.zone]+'에 들어오면'}`,ruleText=r=>`${when(r)} ${r.sp!=null?`${nn(n(r.tk))}에게 ${j(['그림자 손','별똥별','장막','부르기'][r.sp],'을')} 쓴다`:`${j(n(r.kind),'이')} ${doing(r.o,r.tk)}`}`;
 const SP=['그림자 손','별똥별','장막','부르기'];
 const pct=p=>Math.round(p*100);
 const ORDN=['','첫째','둘째','셋째','넷째','다섯째','여섯째','일곱째','여덟째','아홉째','열째'];
@@ -46,8 +48,10 @@ const L={
  noBest:{m:'pout',p:'crossed',t:'뭘 바꿨어야 했는지는… 여러 번 되짚어도 뚜렷하지 않구나. 이미 많이 밀린 뒤였느니라. 처음부터 다시 연습하겠다.'},
  after:{comfort:{m:'shy',p:'cheeks',a:'shy',t:'누, 누가 위로해 달라고 했느냐! …조금만 더 옆에 있거라.'},scold:{m:'teary',p:'hem',a:'scold',t:'으… 아는데… 네가 말하니까 더 아프구나. 거기만 다시 연습하겠느니라.'},review:{m:'focus',p:'think',a:'nod',t:'여기서 이렇게… 아. 아! 알았다! 외웠느니라!'},push:{m:'bark',p:'fists',a:'cheer',t:'그래! 짐이 기죽을 것 같으냐! 내일은 두 배로 간다!'},praise:{m:'dere',p:'cheeks',a:'shy',t:'그, 그 정도까지는… 한 번만 더 말해 보거라.'},thank:{m:'smile',p:'clasp',a:'bow',t:'…모두 고생했느니라. 짐이 고맙다고 했다고는 어디 가서 말하지 말고.'},careful:{m:'pout',p:'crossed',a:'sulk',t:'좋은 날에 찬물은. …알았다. 왕좌부터 단단히 지키마.'},plot:{m:'smug',p:'ohoho',t:'후후, 다음 수라. 역시 너는 짐의 참모이니라!'}},
  dream:['꿈속에서 또 싸우는 중','잠꼬대: 거기… 막아…','꿈속 용사가 자꾸 다시 온다'],
- vow(I){if(I.o!=null){return{m:'fume',p:'fists',t:`이제 그 자리에 다시 서면 ${j(n(I.kind),'이')} ${act(I.o,I.target)} 하겠느니라. 두고 보거라!`};}},
+ vow:[{m:'fume',p:'fists',t:'꿈에서 열 번도 넘게 시험했느니라. 이 수는 통한다. 오늘 밤 두고 보거라!'},{m:'smug',p:'ohoho',t:'후후, 찾았느니라. 같은 수에 두 번 당하는 마왕은 없다!'},{m:'focus',p:'command',t:'수첩에 적어 뒀느니라. 다음에 그 녀석이 거기 오면 이렇게 할 것이다.'}],
+ noVow:[{m:'pout',p:'crossed',t:'이것저것 해 봤다만, 이거다 싶은 수는 아직 없구나. 솜씨부터 더 키우겠느니라.'},{m:'ponder',p:'think',t:'생각한 수를 꿈에서 해 봤더니 별로더구나. 안 통하는 걸 안 것도 수확이니라.'}],
+ gone:{m:'ponder',p:'think',t:'예전에 적어 둔 수 하나는 지웠느니라. 다시 해 보니 이제 안 통하더구나.'},
  grew(a,b){return b-a>.25?{m:'triumph',p:'hips',t:`하룻밤 새 이만큼이나! 어젯밤 그 녀석들, 다시 오라고 하거라!`}:b-a>.06?{m:'proud',p:'hips',t:'조금은 나아졌구나. 조금이 쌓이면 마왕이 되는 것이니라.'}:b>=.8?{m:'regal',p:'regal',t:'이미 잘하던 것을 더 단단히 했을 뿐이니라.'}:{m:'pout',p:'crossed',t:'음… 연습했는데도 그대로구나. 배우는 게 늘 앞으로만 가지는 않더구나.'};}
 };
-G.Lines={L,j,n,nn,ZONE,SP,act,acted,pct,nightName};
+G.Lines={L,ruleText,j,n,nn,ZONE,SP,act,acted,pct,nightName};
 })(typeof globalThis!=='undefined'?globalThis:self);

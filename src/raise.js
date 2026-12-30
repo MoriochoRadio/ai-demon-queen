@@ -25,9 +25,7 @@ function lesson(g,i){const o=LESSON[i];shift(g,o.d);g.lesson=i;if(o.spell)g.spel
 function friend(g,k){g.bond[k]=Math.min(5,g.bond[k]+1);g.trust=clamp(g.trust+.01,0,1);if(k>2)g.guest=k;}
 function hint(g,i){g.hint=i;const R=B.rng((g.seed^g.night*40503)>>>0);g.obey=i===0||R.next()<.4+.6*g.trust;return g.obey;}
 const calm=g=>{for(const k of ['b','c','m'])g.taste[k]*=.97;}; // 성격은 아주 천천히 가운데로 돌아옴
-// 하루치 배움. 깨달음(바꿔 봤더니 나았던 명령)을 먼저 익히고, 꿈 연습을 돌립니다.
-function night(g,rec,E,o){o=o||{};const before=M.cloneMind(g.q);let insight=null;
- if(E&&E.best&&E.best.o!=null&&(g.teach||g.talk==='scold'||g.talk==='comfort'||g.talk==='push')){const S=rec.snaps[E.back],f=E.best,p0=M.probs(S,g.q,f.i)[f.o];M.nudge(g.q,S,f.i,f.o,g.teach?.55:.30);insight={i:f.i,o:f.o,kind:f.kind,target:f.target,p0,back:E.back};}
- const run=N.rehearse(g,rec,E,Object.assign({replay:g.replay||.5},o));return{before,insight,run,done(){if(insight)insight.p1=M.probs(rec.snaps[insight.back],g.q,insight.i)[insight.o];return insight;}};}
+// 하루치 배움: 꿈 연습으로 두뇌를 익히고(run), 진 밤이면 이유에서 나온 전술을 꿈에서 시험해 통한 것만 수첩에 적습니다(learn).
+function night(g,rec,E,o){return{run:N.rehearse(g,rec,E,Object.assign({replay:g.replay||.5,tryout:g.teach?.8:.45},o)),learn(){const gone=N.prune(g),T=E?N.tactic(g,rec,E,g.teach?{m:150,n:72}:null):null;if(T&&T.rule)N.keep(g,T.rule);return{T,gone};}};}
 G.Raise={LOSS,WIN,LESSON,talk,lesson,friend,hint,calm,night,shift};
 })(typeof globalThis!=='undefined'?globalThis:self);

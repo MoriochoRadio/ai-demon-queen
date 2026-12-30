@@ -9,7 +9,7 @@ async function open(){const d=await JSDOM.fromFile(R+'/index.html',{runScripts:'
 const wait=ms=>new Promise(r=>setTimeout(r,ms));
 (async()=>{const d=await open(),w=d.window,$=s=>w.document.querySelector(s),said=[];for(let i=0;i<100&&!w.Game.show;i++)await wait(50);await wait(100);assert(!w.document.body.classList.contains('boot'),'시작 화면이 안 열림');$('#start').click();
  let seed=7;const rnd=n=>(seed=seed*16807%2147483647)%n;const t0=Date.now();let nights=0,lastN=1;
- while(Date.now()-t0<170000){await wait(2);assert.deepEqual(errs,[]);const G=w.Game,s=G.state;if(!s)continue;if(s.night!==lastN){lastN=s.night;nights++;const r=s.log[s.log.length-1];console.log(`밤 ${r.n} ${r.win?'이김':'짐'} ${r.t}초, 별 ${r.star}, 같은 용사 ${r.before}→${r.after} (용사도 연습 뒤 ${r.answer})${r.why?' 이유 있음':''}`);assert(r.before>=0&&r.after>=0&&r.use,'기록이 빠짐');if(!r.win)assert(r.why,'진 이유가 없음');}
+ while(Date.now()-t0<170000){await wait(2);assert.deepEqual(errs,[]);const G=w.Game,s=G.state;if(!s)continue;if(s.night!==lastN){lastN=s.night;nights++;const r=s.log[s.log.length-1];console.log(`밤 ${r.n} ${r.win?'이김':'짐'} ${r.t}초, 별 ${r.star}, 같은 용사 ${r.before}→${r.after}${r.why?' 이유 있음':''}`);assert(r.before>=0&&r.after>=0&&r.use,'기록이 빠짐');if(!r.win)assert(r.why,'진 이유가 없음');}
   if(nights>=want&&G.phase==='day')break;
   if(G.phase==='fight'){for(let i=0;i<20;i++)G.loop(.05);continue;}
   const b=[...w.document.querySelectorAll('#pick button:not(:disabled)')];if(b.length){said.push($('#line').textContent);b[rnd(b.length)].click();}else if(!$('#next').hidden){said.push($('#line').textContent);$('#next').click();}}

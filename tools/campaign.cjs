@@ -9,6 +9,6 @@ const pick=a=>a[(r.next()*a.length)|0],out={style,seed:+sd,win:[],star:[],before
  if(n){R.lesson(g,pick(p.l));R.friend(g,pick(p.f));await X.J.day({g,id:1},()=>{});}else R.friend(g,pick(p.f));
  R.hint(g,pick(p.h));const star=g.star,a=await X.J.night({g,id:1,rolls:8,exam:80},()=>{});const rec=N.battle(g).run();
  out.win.push(rec.S.win);out.star.push(star);out.t.push(Math.round(rec.S.t));out.lost.push(rec.S.U.slice(0,4).filter(u=>!u.alive).length);const s=rec.use.reduce((x,y)=>x+y);out.use.push([rec.use[0],rec.use[1]+rec.use[2]+rec.use[3],rec.use[4],rec.use[5]+rec.use[6]+rec.use[7]+rec.use[8],rec.use[9]].map(x=>Math.round(100*x/s)));
- R.talk(g,rec.S.win,rec.S.win?p.w:p.x);const b=await X.J.rest({g,id:1,exam:80},()=>{});out.before.push(+b.before.toFixed(2));out.after.push(+b.after.toFixed(2));out.ans.push(+b.answer.toFixed(2));if(!rec.S.win)out.exp.push([+a.E.drop.toFixed(2),a.E.best?+(a.E.best.p-a.E.base).toFixed(2):0,b.insight?+(b.insight.p1-b.insight.p0).toFixed(2):null]);
+ R.talk(g,rec.S.win,rec.S.win?p.w:p.x);const b=await X.J.rest({g,id:1,exam:80},()=>{});const c=await X.J.heroes({g,id:1,exam:80,last:{party:rec.party,star}},()=>{});b.answer=c.after;out.before.push(+b.before.toFixed(2));out.after.push(+b.after.toFixed(2));out.ans.push(+b.answer.toFixed(2));if(!rec.S.win)out.exp.push([+a.E.drop.toFixed(2),a.E.best?+(a.E.best.p-a.E.base).toFixed(2):0,b.T&&b.T.rule?1:0]);
  N.settle(g,rec);R.calm(g);}
- out.taste=g.taste;out.trust=+g.trust.toFixed(2);console.log(JSON.stringify(out));})();
+ out.taste=g.taste;out.rules=g.rules.length;out.trust=+g.trust.toFixed(2);console.log(JSON.stringify(out));})();
