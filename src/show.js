@@ -15,7 +15,7 @@ class Show{
  aim(view){const f=this.free||{x:0,y:0,w:this.w,h:this.h},asp=this.w/this.h,o={fov:30};const k=view.k;let dir,at,pts,up=V(0,1,0),roll=0;
   if(k==='battle'||k==='title'||k==='moment'){const land=f.w>f.h*1.12;at=W(12,6);dir=land?V(-.10,1.02,.92):V(-1.0,1.12,.0);if(k==='title')dir=land?V(-.62,.52,.92):V(-1,.62,.42);dir.normalize();o.fov=land?28:34;pts=[];const hh=land?1.5:1.2;for(const x of [k==='title'?-.5:.2,24])for(const y of [.2,11.9])pts.push(W(x,y),W(x,y,x>1||k==='title'?hh:0));if(land)pts.push(W(20,.2,3.3),W(8,.2,3.0));else pts.push(W(24,2,3.2),W(24,10,3.2));if(k==='title')pts.push(W(24.6,-.3,8.6),W(7.5,-.6,7));}
   else if(k==='her'){const s=view.h||.92;at=V(0,1.79-s/2,0);const a=YAW+(view.a||.10);dir=V(Math.sin(a),view.up==null?.10:view.up,Math.cos(a)).normalize();o.fov=26;pts=[V(0,at.y+s/2,0),V(0,at.y-s/2,0)];const q=V(Math.cos(a),0,-Math.sin(a));pts.push(at.clone().addScaledVector(q,.30),at.clone().addScaledVector(q,-.30));}
-  else if(k==='pet'){const c=this.cr.find(c=>c.kind===view.kind);at=c?W(c.x,c.z,.7):W(20,9,.7);dir=(f.w>f.h?V(-.62,.30,.72):V(-.42,.55,.74)).normalize();o.fov=28;pts=[at.clone().add(V(0,.95,0)),at.clone().add(V(0,-.62,0)),at.clone().add(V(.7,0,0)),at.clone().add(V(-.7,0,0))];}
+  else if(k==='pet'){const c=this.cr.find(c=>c.kind===view.kind);at=c?W(c.x,c.z,.7):W(20,9,.7);dir=(f.w>f.h?V(-.62,.30,.72):V(.10,.55,.85)).normalize();o.fov=28;pts=[at.clone().add(V(0,.95,0)),at.clone().add(V(0,-.62,0)),at.clone().add(V(.7,0,0)),at.clone().add(V(-.7,0,0))];}
   else if(k==='party'){at=W(4.2,6,.7);dir=V(-.62,.36,.80).normalize();o.fov=28;pts=[W(2,3),W(6.4,9),W(2,3,1.8),W(6.4,9,1.8),W(2,9),W(6.4,3,1.9)];}
   if(k==='moment'){const u=view.at||[12,6];at=W(u[0],u[1],.6);const land=f.w>f.h*1.12;pts=[W(u[0]-3.6,u[1]-2.4),W(u[0]+3.6,u[1]+2.4),W(u[0]+3.6,u[1]-2.4,1.2),W(u[0]-3.6,u[1]+2.4,1.2)];if(!land)dir=V(-1,.95,.25).normalize();}
   const c=this._c||(this._c=new T.PerspectiveCamera());c.fov=o.fov;c.aspect=asp;c.near=.05;c.far=140;c.clearViewOffset();c.updateProjectionMatrix();
@@ -73,7 +73,7 @@ class Show{
     if(u.alive&&u.side===0&&u.order===9&&u.foe<0&&Math.hypot(u.x-B.BEDX,u.y-B.BEDY)<1.6)o.sleep=.6;
     if(c.jumpT>0){c.jumpT-=dt;o.lift=Math.sin((1-c.jumpT/.35)*Math.PI)*1.2;}c.update(dt,o);}
    else{ // 낮의 어슬렁거림, 용사들의 행진
-    c.next-=dt;if(c.next<0&&!c.march){c.next=2+Math.random()*4;const h=c.home;c.want=[h[0]+(Math.random()-.5)*2.2,h[1]+(Math.random()-.5)*1.6];}const dx=c.want[0]-c.x,dy=c.want[1]-c.z,d=Math.hypot(dx,dy),v=Math.min(d,(c.march?3.4:1.1)*dt),o={x:c.x+(d>.03?dx/d*v:0),y:c.z+(d>.03?dy/d*v:0),yaw:d>.12?Math.atan2(dx,dy):(this.view.k==='pet'&&this.view.kind===c.kind?-.7:c.march?-.55:null)};if(c.jumpT>0){c.jumpT-=dt;o.lift=Math.sin((1-c.jumpT/.35)*Math.PI)*.6;}c.update(dt,o);}}
+    c.next-=dt;if(c.next<0&&!c.march){c.next=2+Math.random()*4;const h=c.home;c.want=[h[0]+(Math.random()-.5)*2.2,h[1]+(Math.random()-.5)*1.6];}const dx=c.want[0]-c.x,dy=c.want[1]-c.z,d=Math.hypot(dx,dy),v=Math.min(d,(c.march?3.4:1.1)*dt),o={x:c.x+(d>.03?dx/d*v:0),y:c.z+(d>.03?dy/d*v:0),yaw:d>.12?Math.atan2(dx,dy):(this.view.k==='pet'&&this.view.kind===c.kind?-.7:c.march?(c.face==null?-.55:c.face):null)};if(c.jumpT>0){c.jumpT-=dt;o.lift=Math.sin((1-c.jumpT/.35)*Math.PI)*.6;}c.update(dt,o);}}
   for(let i=this.fx.length-1;i>=0;i--){const q=this.fx[i];q.t+=dt/q.life;if(q.t>=1){this.kill(q);this.fx.splice(i,1);}else q.f&&q.f(q.t,q.o);}
   for(let i=this.pops.length-1;i>=0;i--){const p=this.pops[i];p.t+=dt;if(p.t>(p.big?1.5:.9))this.pops.splice(i,1);}
   this.camera(dt);
