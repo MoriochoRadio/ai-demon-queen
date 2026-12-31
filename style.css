@@ -43,6 +43,7 @@ button{font:inherit;color:inherit;cursor:pointer;border:0;background:none;border
 #say.plain #who{display:none}
 #who{font:600 17px var(--disp);color:var(--gold);margin:0 0 4px}
 #line{margin:0;font-size:19px;line-height:1.62;min-height:3.24em;text-wrap:pretty}
+#next.wait{visibility:hidden}
 #next{display:block;margin:12px 0 0 auto;padding:7px 20px;min-height:42px}
 #pick{display:flex;flex-direction:column;gap:3px;overflow:auto}
 #pick:empty,#extra:empty{display:none}
