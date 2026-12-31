@@ -25,7 +25,7 @@ class Flat{
  // 작은 얼굴 창
  face(g,x,y,w,h){const i=this.now();if(!i)return;const sh=330,sw=sh*w/h;g.drawImage(i,IX-sw/2,66,sw,sh,x,y,w,h);}
  // 넓은 그림을 화면에 꽉 차게, 그믐이 빈자리 한가운데 오도록
- wide(g,i){const f=this.free||{x:0,y:0,w:this.w,h:this.h},cx=f.x+f.w/2,s=Math.max((f.y+f.h)/IH,cx/IX,(this.w-cx)/(IW-IX)),to=[s,cx-IX*s],u=this.at;if(!u||this.calm||this.w!==this.atW)this.at=to;else for(const j of [0,1])u[j]+=(to[j]-u[j])*.16;this.atW=this.w;const[z,x]=this.at;g.drawImage(i,x,0,IW*z,IH*z);}
+ wide(g,i){const f=this.free||{x:0,y:0,w:this.w,h:this.h},cx=f.x+f.w/2,s=Math.max((f.y+f.h)/IH,cx/IX,(this.w-cx)/(IW-IX)),to=[s,cx-IX*s],u=this.at;if(!u||this.calm||this.w!==this.atW||to[0]>u[0])this.at=to;/* 커질 때는 바로 채워 빈틈이 없게 */else for(const j of [0,1])u[j]+=(to[j]-u[j])*.16;this.atW=this.w;const[z,x]=this.at;g.drawImage(i,x,0,IW*z,IH*z);}
  render(){const g=this.g,f=Object.assign({},this.free||{x:0,y:0,w:this.w,h:this.h}),v=this.view.k;if(this.inset&&this.w>760&&this.w>=this.h){const c=this.inset.x+this.inset.w+14;f.w-=c-f.x;f.x=c;}g.setTransform(this.d,0,0,this.d,0,0);const q=g.createLinearGradient(0,0,0,this.h);q.addColorStop(0,this.day>.5?'#5fa3b0':'#12303c');q.addColorStop(.6,this.day>.5?'#cfe0cf':'#2f6068');q.addColorStop(1,'#12303c');g.fillStyle=q;g.fillRect(0,0,this.w,this.h);
   if(v==='title'){const wide=this.w>760&&this.w>=this.h,n=wide?'title-wide':'title-tall',i=this.img[n];if(!i){this.get(n);return;}const z=Math.max(this.w/i.width,this.h/i.height);g.drawImage(i,(this.w-i.width*z)*(wide?1:.5),0,i.width*z,i.height*z);return;}
   if(v==='her'||v==='pet'){const i=v==='pet'?this.img['pet'+this.view.kind]:this.now();if(v==='pet')this.get('pet'+this.view.kind);if(i){this.wide(g,i);return;}}else this.at=null;
@@ -38,7 +38,7 @@ class Flat{
    if(c.u){const w=this.w<620?26:38;g.fillStyle='rgba(12,32,44,.8)';g.fillRect(p[0]-w/2,p[1]-r-7,w,5);g.fillStyle=K.side?'#f0a04b':'#7fd3bd';g.fillRect(p[0]-w/2+1,p[1]-r-6,(w-2)*clamp(c.u.hp/c.u.max,0,1),3);const nm=this.label&&this.label(c.i,c.u);if(nm)txt(nm.t,p[0],p[1]-r-16,nm.c);}else txt(K.n,p[0],p[1]-r-5);}
   for(const q2 of this.pops){const p=P(q2.x,q2.y);g.globalAlpha=1-q2.t*q2.t;g.font=`${q2.big?fs+5:fs+1}px ${G.FONT||'sans-serif'}`;g.lineWidth=3;g.strokeStyle='rgba(12,32,44,.85)';g.strokeText(q2.txt,p[0],p[1]-6-30*q2.t);g.fillStyle=q2.c;g.fillText(q2.txt,p[0],p[1]-6-30*q2.t);}g.globalAlpha=1;
   if(S&&S.crown>.05&&!S.over){const p=P(B.CX,B.CY);g.strokeStyle='#ff6f7d';g.lineWidth=5;g.beginPath();g.arc(p[0],p[1],k*.95,-Math.PI/2,-Math.PI/2+6.283*Math.min(1,S.crown/B.CROWN));g.stroke();}
-  if(this.mark){const c=this.mark[2]==null?null:L.find(c=>c.i===this.mark[2]&&c.u),p=c?P(c.x,c.y):P(this.mark[0],this.mark[1]);g.strokeStyle='#ff8f9a';g.lineWidth=3;g.beginPath();g.arc(p[0],p[1],k*1.5*(1+.05*Math.sin(this.t*5)),0,7);g.stroke();}
+  if(this.mark){const c=this.mark[2]==null?null:L.find(c=>c.i===this.mark[2]&&c.u),p=P(c?this.mark[0]=c.x:this.mark[0],c?this.mark[1]=c.y:this.mark[1]);g.strokeStyle='#ff8f9a';g.lineWidth=3;g.beginPath();g.arc(p[0],p[1],k*1.5*(1+.05*Math.sin(this.t*5)),0,7);g.stroke();}
   if(this.inset)this.face(g,this.inset.x,this.inset.y,this.inset.w,this.inset.h);}
 }
 G.Flat=Flat;
