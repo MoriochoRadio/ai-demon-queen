@@ -104,7 +104,7 @@ flowchart LR
 | Grows&nbsp;as&nbsp;raised | Most frequent order over the last seven nights: charge **front yard 94%** · hold **before the throne 72%** · care **corridors 68%** · trickery **chasing heroes 64%** (14 nights each, 3 seeds) |
 | Tactics&nbsp;notebook | 48 tactics from 80 lost nights. Refighting from just before it fell apart: **34 → 50%**; from the start against the same heroes: 33 → 38%. Overall skill comes from dream practice |
 | Heroes&nbsp;learn&nbsp;too | If Geumeum rests while the heroes practice eight nights, her win rate drops from 56% to 35%; after four nights of practice by her alone it is 59% (mean of 4 seeds) |
-| Automated&nbsp;tests | **14 tests of rules and learning pass**, and so does the test that background work matches the night on screen, the expression and gesture tests, the **9 tests** of the closeness panel's counting and lines, and the test that plays two nights on the page (Node 24, 2027-01-01). The test that photographs the 3D screen needs an install and was not run this time |
+| Automated&nbsp;tests | **14 tests of rules and learning pass**, and so does the test that background work matches the night on screen, the expression and gesture tests, the **9 tests** of the closeness panel's counting and lines, the **6 tests** of the hand shapes and wrists, and the test that plays two nights on the page (Node 24, 2027-01-01). The test that photographs the 3D screen needs an install and was not run this time |
 
 > [!WARNING]
 > **Limits** — Every raising measurement used simulated players that choose in a fixed way, not people. In about half of the lost nights no working tactic is found, and she says so. Heroes are a little stronger on the first night, and it was lost 13 times out of 15. The browser used for this cleanup cannot run 3D, so how smoothly it moves was not seen, and sound and real phones were not checked either.
@@ -131,6 +131,7 @@ start index.html                       # Windows. Use open on macOS, xdg-open on
 node tests/rules.test.cjs              # 14 tests of rules and learning, nothing to install
 node tests/worker.test.cjs             # background work, nothing to install
 node --test tests/bond.test.cjs        # 9 tests of the closeness panel, nothing to install
+node --test tests/hands.test.cjs       # 6 tests of the hands, nothing to install
 ```
 
 A browser is all it takes to play; there is nothing to install, no login and no key. Progress stays only in the player's browser. For the tests that open the page, see the [development guide](docs/development.md) (in Korean).
