@@ -196,6 +196,24 @@
       capes(rig, P, Object.assign({ out: (u, v) => CK.mixc(B, B2, v), inn: (u, v) => CK.mixc(M, M2, v), shade: [.62, .52, .70] }, CAPE), pic(1024, 1024, (g, r) => { for (let i = 0; i < 30; i++) { const x = r() * 1024, y0 = r() * 300; fold(g, x, y0, x + 10, y0 + 300 + r() * 500, 9, 8, 'rgba(8,2,14,.25)'); } g.fillStyle = '#f3c9d3'; g.fillRect(0, 985, 1024, 18); }), '#120b1c');
       // 망토 윗단의 털
       G = rig.geo(); { const at = CK.capeAt(CAPE), rr = CK.rand(3), n = 54; for (let i = 0; i < n; i++) { const u = i / (n - 1) * 2 - 1, p = at(u, .012, .010), k = .0175 * (.85 + .3 * rr()); CK.ball(G, V.add(p, [(rr() - .5) * .006, (rr() - .5) * .006 + .004, (rr() - .5) * .006]), k, { col: CK.mixc(F, '#ffffff', rr() * .6), w: UC, a: [.6, 0, 0], nt: 6, ns: 9 }); } } bulk(P, cloth(P, G, { shade: [.84, .76, .86], line: '#8a6a7c', rim: .2 }));
+    },
+    // D: 초승달 잠옷. 목까지 여민 긴 소매, 종아리까지 오는 넉넉한 치마, 담요처럼 두른 망토
+    night(rig, P) {
+      const B = '#cfd3f2', B2 = '#a9aede', F = '#fffaf2', Y = '#f2cf7a', N = '#39406f', N2 = '#252a4e'; let G; const SH = { shade: [.76, .74, .92], line: '#4b4a78', edge: .05, rim: .25 };
+      CK.dye(P.bodyPart, rig, (x, y) => x > .52 && y > 1 ? null : y > 1.0 || x > .30 ? null : y < .95 ? F : null);
+      const night = (n, r0) => pic(1024, 1024, (g, r) => { for (let i = 0; i < n; i++) { const x = (i * .618 % 1) * 1024, y = ((i + .5) / n) * 1024; if (i % 3) { g.fillStyle = 'rgba(255,250,236,.95)'; g.beginPath(); for (let k = 0; k < 10; k++) { const a = k * Math.PI / 5, q = (k % 2 ? .42 : 1) * r0 * .62; g.lineTo(x + Math.sin(a) * q, y - Math.cos(a) * q * 1.1); } g.fill(); } else { g.fillStyle = Y; g.beginPath(); g.arc(x, y, r0, .6, 4.6); g.quadraticCurveTo(x + r0 * .1, y + r0 * .1, x + Math.cos(.6) * r0, y + Math.sin(.6) * r0); g.fill(); } } });
+      G = rig.geo(); CK.top(G, { y0: 1.030, y1: 1.366, ease: .0046, flare: .002, col: () => CK.hex(B) }); cloth(P, G, Object.assign({ map: CK.tex(night(26, 17)) }, SH));
+      G = rig.geo(); armLoft(G, .070, .470, .0085, CK.hex(B), { nt: 30 }); cloth(P, G, SH);
+      // 소매 끝과 목의 프릴
+      G = rig.geo(); for (const s of [1, -1]) { const S = s > 0 ? 'L' : 'R'; CK.shellLoft(G, 5, 60, (t, th) => { const x = .462 + t * .046, r = arm(x) + .0095 + .020 * t + .004 * t * Math.sin(th * 10); return { p: [s * x, 1.298 + Math.cos(th) * r, -.009 + Math.sin(th) * r], c: [s * x, 1.298, -.009], col: F, w: [[S + '_LowerArm', 1]], a: [.6, .1 * Math.sin(th * 10), 0] }; }); }
+      collarUp(G, { y: 1.386, r: .056, fl: .010, wv: .5, col: F, trim: '#e6dcef' }); cloth(P, G, { shade: [.80, .76, .92], line: '#5a5680' });
+      const R = curve([[.20, .262], [.40, .236], [.60, .206], [.80, .176], [.90, .156], [1.00, .122], [1.055, .0930]]); clothY(rig, P, 1.055, .24); const C = { cloth: P.cloth };
+      G = rig.geo(); const pt = sheet(G, { y0: 1.055, R, hem: () => .320, pleats: 12, irr: .2, deep: .012, col: (u) => CK.mixc(B, B2, u * .5), lining: '#8f93c4', ns: 200, nt: 30 }); cloth(P, G, Object.assign({ map: CK.tex(night(54, 15)) }, SH, C));
+      G = rig.geo(); frill(G, pt, { u: .985, waves: 34, len: .046, col: F, flare: .014, amp: .009, off: -.001 }); cloth(P, G, Object.assign({ shade: [.80, .76, .92], line: '#5a5680' }, C));
+      // 허리끈 대신 앞가슴 리본과 단추
+      G = rig.geo(); const kn = on(0, 1.318, .018); CK.bow(G, { at: kn, up: [0, .1, 1], right: [1, 0, 0], size: .044, col: N, dark: N2, w: UC }); CK.ball(G, V.add(kn, [0, 0, .012]), [.007, .007, .005], { col: Y, w: UC, a: [.7, 0, 0] }); for (const y of [1.262, 1.214, 1.166]) CK.ball(G, on(0, y, .010), [.0065, .0065, .0045], { col: Y, w: CK.bodyW(y), a: [.7, 0, 0], nt: 6, ns: 10 }); cloth(P, G, { shade: [.66, .62, .82], line: '#1c1f3c' });
+      G = rig.geo(); shoes(rig, P, G, { col: N, low: 1 }); cloth(P, G, { shade: [.66, .62, .82], line: '#1c1f3c' });
+      capes(rig, P, Object.assign({ out: (u, v) => CK.mixc(N, N2, v), inn: (u, v) => CK.mixc('#8f93c4', N, v), shade: [.62, .58, .80] }, CAPE), pic(1024, 1024, (g, r) => { for (let i = 0; i < 24; i++) { const x = r() * 1024, y0 = r() * 300; fold(g, x, y0, x + 10, y0 + 300 + r() * 500, 9, 8, 'rgba(8,6,24,.25)'); } for (let i = 0; i < 26; i++) { g.fillStyle = i % 4 ? 'rgba(255,246,220,.9)' : Y; g.beginPath(); g.arc(r() * 1024, 80 + r() * 840, 5 + r() * 7, 0, 7); g.fill(); } g.fillStyle = '#fffaf2'; g.fillRect(0, 975, 1024, 30); }), '#14162c');
     }
   };
   const CAPE = { name: 'cape', cols: [-.86, -.43, 0, .43, .86], vs: [.06, .28, .50, .72, .94], a0: 1.56, a1: 1.30, r0: .120, r1: .42, d0: .66, y0: 1.338, y1: .10, sag: .020, z0: -.004, fold: .017, waves: 5.5 };
@@ -208,7 +226,11 @@
   });
   const iris = (top, mid, low, glow, ring) => ({ scale: 1.10, top, mid, low, glow, ring, pupil: '#2a0718', pattern: g => { g.save(); g.globalAlpha = .85; g.fillStyle = glow + 'cc'; g.beginPath(); g.arc(0, 34, 60, .25, Math.PI - .25); g.arc(0, 14, 60, Math.PI - .52, .52, true); g.fill(); g.restore(); } });
   CK.GA = make('wave', 'rose', { hair: '#8a2f4c', deep: '#4a1733', tip: '#e0708a', shade: [.60, .46, .66], strand: [.78, .70, .84], shine: '#ffc2cc', line: '#2f0d22', gloss: .42 }, { skin, iris: iris('#6d1233', '#e4552f', '#ffd45e', '#fff3b0', '#3a0a22'), lash: '#2a0d26', lashMid: '#7a2f52', brow: '#6a2440', through: .5 }, { reg: { crown: [.018, 1.634, .010] } });
-  CK.GB = make('half', 'officer', { hair: '#3a3350', deep: '#1c1930', tip: '#8f6f9f', shade: [.58, .54, .76], strand: [.74, .72, .88], shine: '#c9c2ee', line: '#0f0c1c', gloss: .55 }, { skin, iris: iris('#5a0f2c', '#d02f4a', '#ff9f8a', '#ffd9c8', '#2a0818'), lash: '#17122a', lashMid: '#4a3c66', brow: '#3a3050', through: .5 }, { reg: { crown: [.0, 1.634, .006], crownUp: [.16, 1, .16] }, shape: { eyeTilt: .09 } });
+  // 얼굴과 머리는 그대로, 옷만 갈아입은 그믐
+  CK.geumeum = look => Object.assign(make('half', OUTFIT[look] ? look : 'officer', { hair: '#3a3350', deep: '#1c1930', tip: '#8f6f9f', shade: [.58, .54, .76], strand: [.74, .72, .88], shine: '#c9c2ee', line: '#0f0c1c', gloss: .55 }, { skin, iris: iris('#5a0f2c', '#d02f4a', '#ff9f8a', '#ffd9c8', '#2a0818'), lash: '#17122a', lashMid: '#4a3c66', brow: '#3a3050', through: .5 }, { reg: { crown: [.0, 1.634, .006], crownUp: [.16, 1, .16] }, shape: { eyeTilt: .09 } }), { look, closet: { no: ['cat', 'maid', 'santa', 'beret', 'wreath'], pin: -1 } });
+  // [이름표, 이름, 필요한 사이]
+  CK.GEUMEUM_STYLES = [['officer', '달빛 제복', 0], ['rose', '장미 드레스', 0], ['capelet', '밤꽃 드레스', 1], ['night', '초승달 잠옷', 2]];
+  CK.GB = CK.geumeum('officer');
   CK.GEUMEUM = CK.GB;
   CK.GC = make('bob', 'capelet', { hair: '#efd3dc', deep: '#c58fae', tip: '#d96f98', inner: '#a63a68', shade: [.76, .64, .82], strand: [.88, .80, .90], shine: '#ffffff', line: '#7a4164', gloss: .6 }, { skin: Object.assign({}, skin, { hairShade: '#eec3cc' }), iris: iris('#5b1a63', '#b23a9a', '#ffa9c9', '#ffe3ee', '#2f0c36'), lash: '#3a1638', lashMid: '#94507c', brow: '#a8688c', through: .5 }, { reg: { crown: [.022, 1.634, .010], hornD: '#4a2a40', horn: '#5d3a52' } });
 })(typeof self !== 'undefined' ? self : globalThis);

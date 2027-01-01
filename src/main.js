@@ -2,7 +2,7 @@
 (function(G){'use strict';
 const B=G.Battle,M=G.Mind,N=G.Nights,Rz=G.Raise,X=G.Lines,L=X.L,Snd=G.Sound,$=id=>document.getElementById(id),KEY='demon-queen-1';
 const quiet=G.matchMedia&&G.matchMedia('(prefers-reduced-motion:reduce)').matches;
-const CK=G.CK;let show=null,charm=null,g=null,speed=1,phase='boot',fast=false,skip=false,timer=0;
+const CK=G.CK;let show=null,charm=null,room=null,bond=null,g=null,speed=1,phase='boot',fast=false,skip=false,timer=0;
 const sleep=ms=>new Promise(r=>setTimeout(r,G.TEST?0:ms)),pick=X.pick;
 // ---- 저장 ----
 const b64=f=>{const b=new Uint8Array(f.buffer,f.byteOffset,f.byteLength);let s='';for(let i=0;i<b.length;i+=8192)s+=String.fromCharCode.apply(null,b.subarray(i,i+8192));return btoa(s);},un=s=>{const t=atob(s),b=new Uint8Array(t.length);for(let i=0;i<t.length;i++)b[i]=t.charCodeAt(i);return new Float32Array(b.buffer);};
@@ -25,15 +25,15 @@ async function say(x,o){o=o||{};talk.hidden=false;$('who').textContent=o.who||'�
  const c=choose(o.choices);await p;return c;}
 function choose(list){return new Promise(ok=>{picks.textContent='';list.forEach((c,i)=>{const b=document.createElement('button');b.type='button';const h=document.createElement('b');h.textContent=c.n;b.append(h);if(c.t){const s=document.createElement('span');s.textContent=c.t;b.append(s);}b.onclick=()=>{if(typing)typing.end();[...picks.children].forEach(q=>q.disabled=true);Snd.play('pick');picks.textContent='';ok(i);};picks.append(b);});layout();});}
 sayBox.onclick=e=>{if(typing)typing.end();else if(G._next)G._next();};next.onclick=e=>{e.stopPropagation();if(typing)typing.end();else if(G._next)G._next();};
-addEventListener('keydown',e=>{if($('book').open)return;if((e.key===' '||e.key==='Enter')&&e.target===document.body){e.preventDefault();if(typing)typing.end();else if(G._next)G._next();}else if(/^[1-9]$/.test(e.key)){const b=picks.children[+e.key-1];if(b)b.click();}});
+addEventListener('keydown',e=>{if($('book').open||room&&room.opened)return;if((e.key===' '||e.key==='Enter')&&e.target===document.body){e.preventDefault();if(typing)typing.end();else if(G._next)G._next();}else if(/^[1-9]$/.test(e.key)){const b=picks.children[+e.key-1];if(b)b.click();}});
 const more=h=>{extra.innerHTML=h||'';layout();};
 function deltas(a,b){const o=[],nm={b:['담력','조심성'],c:['꾀','꾀'],m:['정','정']};for(const k of ['b','c','m']){const d=b.taste[k]-a.taste[k];if(Math.abs(d)<.015)continue;o.push(k==='b'?(d>0?'담력이 자랐어요':'조심성이 자랐어요'):`${nm[k][0]}${X.j(nm[k][0],'이').slice(nm[k][0].length)} 자랐어요`);}const t=b.trust-a.trust;if(Math.abs(t)>.004)o.push(t>0?'믿음이 깊어졌어요':'믿음이 조금 줄었어요');return o;}
 const copyFeel=()=>({taste:Object.assign({},g.taste),trust:g.trust});
 // ---- 자리 잡기 ----
-function layout(){if(!show)return;const w=innerWidth,h=innerHeight,land=w>760&&w>=h,r=talk.hidden?null:talk.getBoundingClientRect(),top=52;let f;
- if(phase==='title')f=land?{x:w*.24,y:h*.10,w:w*.56,h:h*.84}:{x:-w*.05,y:h*.05,w:w*.95,h:h*.42};
+function layout(){if(!show)return;const w=innerWidth,h=innerHeight,land=w>760&&w>=h,near=room&&room.opened,r=near?document.querySelector('.bd').getBoundingClientRect():talk.hidden?null:talk.getBoundingClientRect(),top=52;let f;
+ if(phase==='title'&&!near)f=land?{x:w*.24,y:h*.10,w:w*.56,h:h*.84}:{x:-w*.05,y:h*.05,w:w*.95,h:h*.42};
  else if(phase==='fight')f=land?{x:0,y:44,w,h:h-52}:{x:0,y:46,w,h:h-46-150};
- else if(r)f=land?{x:0,y:top,w:r.left,h:h-top}:{x:0,y:top,w,h:Math.max(h*.30,r.top-top)};else f={x:0,y:top,w,h:h-top};
+ else if(near&&!land)f={x:0,y:46,w,h:h*.46-46};else if(r)f=land?{x:0,y:top,w:r.left,h:h-top}:{x:0,y:top,w,h:Math.max(h*.30,r.top-top)};else f={x:0,y:top,w,h:h-top};
  show.free=f;const c=$('cam');if(!c.hidden&&show.insetOK){const q=c.getBoundingClientRect();show.inset={x:q.left+2,y:q.top+2,w:q.width-4,h:q.height-4};}else show.inset=null;}
 let W0=0,H0=0;function resize(){const w=innerWidth,h=innerHeight;W0=w;H0=h;const cap=Math.min(w,h)<520?2:1.75;show.size(w,h,Math.min(cap,G.devicePixelRatio||1)*(show.q||1));layout();}
 function head(){show.dignity=g.best>=8?1:g.best>=5?.7:g.best>=3?.4:0; /* 왕관이 자라고 바로 섬 */$('nightNo').textContent=X.nightName(g.night);$('stars').textContent='★'.repeat(Math.min(12,g.star));$('stars').setAttribute('aria-label','용사 세기 '+g.star);}
@@ -61,9 +61,9 @@ let lastSay=0,seen={},told={},bubT=0;
 function bubble(t,s){const b=$('bub');b.textContent=t;b.classList.add('on');bubT=s||2.2;show.m.talk=.5;}
 function cry(k,o){const now=show.t;if((seen[k]||-9)>now-7||lastSay>now-(o&&o.hi?.8:2.4))return;seen[k]=lastSay=now;let t=pick(L.b[k]);if(o&&o.b)t=t.replace(/\{b\}/g,o.b);bubble(t);if(o&&o.f)face(charm?charm.cry(k,o.f):o.f);}
 // 손길과 혼잣말: 머리 옆에 뜨는 작은 말풍선. 이야기 상자의 말은 건드리지 않음
-let asideT=0;function aside(t){if(phase==='fight'||phase==='dream'){if(!$('cam').hidden)bubble(t,2.4);return;}const b=$('aside'),h=charm.head();if(!h)return;b.textContent=t;const w=b.offsetWidth,H=b.offsetHeight,L=h.x-h.r*1.15-w,top=clampN(h.y-h.r*1.1-H*.4,56,innerHeight-H-8);b.style.left=clampN(L,8,innerWidth-w-8)+'px';b.style.top=top+'px';b.classList.add('on');asideT=2.2+t.length*.07;if(!typing)show.m.talk=.7;}
+let asideT=0;function aside(t){if(room&&room.opened)return;if(phase==='fight'||phase==='dream'){if(!$('cam').hidden)bubble(t,2.4);return;}const b=$('aside'),h=charm.head();if(!h)return;b.textContent=t;const w=b.offsetWidth,H=b.offsetHeight,L=h.x-h.r*1.15-w,top=clampN(h.y-h.r*1.1-H*.4,56,innerHeight-H-8);b.style.left=clampN(L,8,innerWidth-w-8)+'px';b.style.top=top+'px';b.classList.add('on');asideT=2.2+t.length*.07;if(!typing)show.m.talk=.7;}
 const clampN=(x,a,b)=>Math.max(a,Math.min(b,x));
-function hands(){let hold=null;const on=e=>/^(gl|ov)$/.test(e.target.id)||e.target===document.body;addEventListener('pointerdown',e=>{charm.wake();if(e.button||!on(e))return;const h=charm.hit(e.clientX,e.clientY);if(h){hold=h.k;charm.touch(h,g,phase);}});addEventListener('pointermove',e=>{const h=on(e)?charm.hit(e.clientX,e.clientY):null;document.body.style.cursor=h?'grab':'';if(hold==='pat'&&h&&h.k==='pat')charm.stroke();});for(const k of ['pointerup','pointercancel'])addEventListener(k,()=>{hold=null;});addEventListener('keydown',()=>charm.wake());}
+function hands(){let hold=null;const on=e=>/^(gl|ov)$/.test(e.target.id)||e.target===document.body;addEventListener('pointerdown',e=>{charm.wake();if(e.button||!on(e))return;const h=charm.hit(e.clientX,e.clientY);if(h){hold=h.k;if(room.opened){room.pet(h.k);return;}const still=show.m.mood!=='asleep'&&!show.P.hiding&&!show.hid;charm.touch(h,g,phase);if(still&&(phase==='title'||phase==='day'))room.touched('geumeum',h.k);}});addEventListener('pointermove',e=>{const h=on(e)?charm.hit(e.clientX,e.clientY):null;document.body.style.cursor=h?'grab':'';if(hold==='pat'&&h&&h.k==='pat')charm.stroke();});for(const k of ['pointerup','pointercancel'])addEventListener(k,()=>{hold=null;});addEventListener('keydown',()=>charm.wake());}
 function react(ev){const S=rec.S;for(const e of ev){const U=S.U;
  if(e.k==='cast'){Snd.play(['hand','star','veil','call'][e.a]);const rk=(g.rules||[]).findIndex(r=>r.sp===e.a&&r.tk===U[e.b].kind&&N.seenAt(S,r));if(rk>=0&&told.k!==rk){told.k=rk;show.pop(e.b,'배운 대로!','#ffe08a',1);cry('learned',{hi:1,f:{m:'smug',p:'command'}});}cry(['hand','star','veil','call'][e.a],{f:{m:'bark',p:'command'}});}
  else if(e.k==='hit')Snd.play('hit');else if(e.k==='slam'){Snd.play('slam');cry('slam',{f:{m:'laugh',p:'cheer'}});}else if(e.k==='boom')Snd.play('boom');else if(e.k==='heal')Snd.play('heal');
@@ -112,7 +112,18 @@ function book(){const l=g?g.log.slice(innerWidth<760?-14:-30):[],W=innerWidth<76
  if(g&&g.rules&&g.rules.length)s=`<h3>전술 수첩</h3><p class="small">진 밤에서 찾아 꿈에서 시험해 본 뒤, 통한 것만 적어요. 새 전술 다섯 개까지 기억합니다.</p>${g.rules.map(r=>`<p class="rule">${X.ruleText(r)} <span class="small">(${X.nightName(r.n)})</span></p>`).join('')}`+s;
  const T=(a,b,v)=>`<span>${a}</span><div><i style="left:${50+v*50}%"></i></div><span>${b}</span>`;
  $('bookIn').innerHTML=`<button class="x" type="button" id="bx">닫기</button><h2>그믐 수첩</h2><p>${g?`${X.nightName(g.night)}, 막아 낸 가장 센 용사 별 ${g.best}개. 이긴 밤 ${l.filter(r=>r.win).length}, 진 밤 ${l.filter(r=>!r.win).length}.`:''}</p>${g?`<h3>성격</h3><div class="temper">${T('조심성','담력',g.taste.b)}${T('우직함','꾀',g.taste.c)}${T('냉정함','정',g.taste.m)}${T('서먹함','믿음',g.trust*2-1)}</div>`:''}${s}<h3>무엇을 여기서 배우나</h3><p class="small">그믐의 머리는 완전한 백지로 시작합니다. 미리 훈련한 것이 없어서 첫 밤에는 아무 명령이나 내려요. 늘어난 솜씨는 모두 이 브라우저에서, 어젯밤 기록과 꿈 연습으로 배운 것이에요. 용사들만 미리 조금 훈련하고 옵니다. 말은 미리 써 둔 문장이지만 이름, 자리, 숫자는 실제 기록에서 가져옵니다.</p><button class="reset" type="button" id="breset">모두 지우고 처음부터</button>`;
- const d=$('book');d.showModal();$('bx').onclick=()=>d.close();let sureT=0;$('breset').onclick=e=>{if(!sureT){sureT=1;e.target.textContent='정말 지울까요? 한 번 더 누르면 지워집니다';return;}try{localStorage.removeItem(KEY);}catch(x){}location.reload();};}
+ const d=$('book');d.showModal();$('bx').onclick=()=>d.close();let sureT=0;$('breset').onclick=e=>{if(!sureT){sureT=1;e.target.textContent='정말 지울까요? 한 번 더 누르면 지워집니다';return;}try{localStorage.removeItem(KEY);bond.wipe();}catch(x){}location.reload();};}
+// ---- 곁에 있기 ---- (src/bond.js) 첫 화면과 낮에 그믐과 노는 자리. 수업, 믿음, 전투와는 따로 저장되고 서로 영향을 주지 않음
+const disk={get:k=>JSON.parse(localStorage.getItem(k)),set:(k,v)=>localStorage.setItem(k,JSON.stringify(v)),del:k=>localStorage.removeItem(k)};
+const SAME={soft:'smile',bliss:'melt',starry:'sparkle',lovey:'dere',kyun:'shy',chu:'shy',tearsmile:'touched',lonely:'sad',jealous:'pout',sulkshy:'tsun',tease:'smug',awe:'shock',joy:'laugh'};
+function makeRoom(){const who='geumeum',flat=G.Flat&&show instanceof G.Flat,styles=flat?[]:CK.GEUMEUM_STYLES,was={},worn=()=>{const f=bond.data.who[who].fit;return styles.some(s=>s[0]===f&&bond.rank(who)>=s[2])?f:'officer';};
+ bond=new CK.Bond({key:'demon-queen-bond',store:disk,cast:[G.BondLines]});
+ room=new CK.BondRoom({bond,label:'곁에 있기',actor:()=>flat?null:{P:show.P,m:show.m},head:()=>charm.head(),free:()=>!$('book').open&&(phase==='title'||phase==='day'&&show.view.k==='her'&&!talk.hidden&&!show.P.hiding&&!show.hid),sound:()=>Snd.play('tap'),
+  enter:()=>{if(typing)typing.end();Object.assign(was,{pose:show.m.pose,mood:show.m.mood,view:show.view});document.body.dataset.bond='';$('aside').classList.remove('on');show.m.pose='behind';show.m.mood='smile';show.go({k:'her',h:.78},phase==='title');},
+  leave:()=>{delete document.body.dataset.bond;show.m.pose=was.pose;show.m.mood=was.mood;show.go(was.view,was.view.k==='title');layout();},look:()=>{},
+  body:(w,act,mood)=>{if(flat){show.m.flashMood=SAME[mood]||mood;show.m.flashT=3;}},
+  fits:()=>styles,fitNow:worn,dress:(w,id)=>show.redress(id)});
+ if(!flat&&worn()!=='officer')show.redress(worn());}
 // ---- 시작 ----
 function fresh(){const D=G.BRAINS;return N.newGame(null,unpack(D.h),(Math.random()*4e9)>>>0);}
 async function begin(cont){Snd.play('pick');$('title').hidden=true;if(cont){g=load();}else{g=fresh();}head();phase='talk';if(!cont){show.day=0;show.idle([0,1,2,3]);show.go({k:'her',h:1.0});for(const x of L.intro)await say(x);save();}day().catch(oops);}
@@ -122,11 +133,11 @@ let last=0,slowN=0;function frame(now){requestAnimationFrame(frame);if(document.
  if(raw>40&&raw<400)slowN++;else slowN=Math.max(0,slowN-.5);if(slowN>50&&(show.q||1)>.6){show.q=(show.q||1)*.8;slowN=0;resize();}
  loop(dt);show.render();}
 function loop(dt){if(phase==='fight'&&rec&&done){const n=speed;for(let k=0;k<n;k++)react(show.play(dt));moonArc(Math.min(1,rec.S.t/B.NIGHT));if(rec.S.over){const f=done;done=null;f();}}if(film&&phase!=='fight'){const f=film,S=f.r.S;if(S.over||S.t>=f.end){f.pause+=dt;if(f.pause>.9)f.mk();}else for(const e of show.play(dt*f.speed))if(e.k==='think'&&rec)track(S);}
- if(bubT>0&&(bubT-=dt)<=0)$('bub').classList.remove('on');if(asideT>0&&((asideT-=dt)<=0||show.view.k!=='her'&&show.view.k!=='title'))$('aside').classList.remove('on');if(charm)charm.tick(dt,g,phase,!talk.hidden&&!typing);show.update(dt);}
+ if(bubT>0&&(bubT-=dt)<=0)$('bub').classList.remove('on');if(asideT>0&&((asideT-=dt)<=0||show.view.k!=='her'&&show.view.k!=='title'))$('aside').classList.remove('on');if(charm&&!(room&&room.opened))charm.tick(dt,g,phase,!talk.hidden&&!typing);if(room){room.tick(dt);if(room.opened)layout();}show.update(dt);}
 async function boot(){hire();const D=G.BRAINS;moonArc(0);try{if(G.FORCE_FLAT||/[?&]flat/.test(location.search))throw new Error('flat');await G.CK.load();show=new G.Show($('gl'),$('ov'));show.insetOK=true;}catch(e){if(G.TEST&&!G.FORCE_FLAT)console.error(e);show=new G.Flat($('gl'),$('ov'));await show.ready;document.body.classList.add('flat');}
- show.calm=quiet;show.label=label;charm=new G.Charm(show,aside);hands();G.FONT="Dodum,sans-serif";G.FONT_D="Hahmlet,serif";phase='title';face({m:'haughty',p:'hips'});show.idle([0,1,2,3,4,5]);show.go({k:'title'},true);resize();const s=load();if(s){$('cont').hidden=false;$('cont').textContent=`${X.nightName(s.night)}부터 이어서`;document.body.classList.add('has-save');}$('load').textContent='';document.body.classList.remove('boot');
+ show.calm=quiet;show.label=label;charm=new G.Charm(show,aside);makeRoom();hands();G.FONT="Dodum,sans-serif";G.FONT_D="Hahmlet,serif";phase='title';face({m:'haughty',p:'hips'});show.idle([0,1,2,3,4,5]);show.go({k:'title'},true);resize();const s=load();if(s){$('cont').hidden=false;$('cont').textContent=`${X.nightName(s.night)}부터 이어서`;document.body.classList.add('has-save');}$('load').textContent='';document.body.classList.remove('boot');
  $('start').onclick=()=>{const b=$('start');if(!$('cont').hidden&&!b.dataset.sure){b.dataset.sure=1;b.textContent='정말 처음부터? 지금 그믐은 지워져요';Snd.play('tap');return;}begin(false).catch(oops);};$('cont').onclick=()=>begin(true).catch(oops);$('note').onclick=book;$('snd').onclick=()=>{Snd.set(!Snd.on);$('snd').setAttribute('aria-pressed',Snd.on);};$('fast').onclick=()=>{speed=speed===1?2:speed===2?4:1;$('fast').textContent=speed===1?'빠르게':speed===2?'더 빠르게':'보통으로';};
  requestAnimationFrame(t=>{last=t;frame(t);});}
-G.Game={get state(){return g;},get phase(){return phase;},get show(){return show;},loop,book,set speed(v){speed=v;},boot};
+G.Game={get state(){return g;},get phase(){return phase;},get show(){return show;},get bond(){return bond;},get room(){return room;},loop,book,set speed(v){speed=v;},boot};
 if(!G.NOBOOT)boot().catch(e=>{console.error(e);$('load').textContent='열지 못했어요. 새로 고쳐 주세요.';});
 })(typeof globalThis!=='undefined'?globalThis:self);

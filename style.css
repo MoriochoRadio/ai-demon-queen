@@ -92,6 +92,13 @@ button{font:inherit;color:inherit;cursor:pointer;border:0;background:none;border
 .temper div i{position:absolute;top:-3px;width:14px;height:14px;border-radius:50%;background:var(--wine);transform:translateX(-7px)}
 table{border-collapse:collapse;width:100%;font-size:14.5px}td,th{text-align:left;padding:5px 8px 5px 0;border-bottom:1px solid rgba(39,50,79,.18);font-weight:400}th{opacity:.75}
 
+/* 곁에 있기: 틀은 bond.css */
+:root{--bd-bg:rgba(15,42,54,.93);--bd-key:rgba(249,237,205,.14);--bd-on:var(--paper);--bd-on-ink:var(--navy);--bd-hot:#ff8f9f;--bd-hot-d:#ffb3bd;--bd-hot-ink:var(--navy);--bd-soft:#b9cfc6;--bd-head:var(--disp);--bd-say:400 19px/1.6 var(--body);--bd-paper:var(--paper);--bd-field:rgba(249,237,205,.92);--bd-shadow:none}
+.bd,.bd-knob{--bd-ink:var(--moon)}.bd-line,.bd-pop,.bd input{--bd-ink:var(--navy);color:var(--navy)}
+.bd-knob{top:auto;right:auto;left:22px;bottom:22px;border-radius:3px 16px 3px 3px;border:1px solid var(--gold)}.bd-pop{top:auto;right:auto;left:22px;bottom:80px;border-radius:14px 14px 14px 2px}body:has(#title:not([hidden])) .bd-knob{left:auto;right:22px}body:has(#title:not([hidden])) .bd-pop{left:auto;right:22px;border-radius:14px 14px 2px 14px}
+.bd{top:62px;bottom:auto;right:clamp(16px,3vw,44px);width:min(400px,42vw);max-height:calc(100% - 84px);border-radius:3px 26px 3px 3px}
+body[data-bond] #talk,body[data-bond] #title,body[data-bond] #top nav{visibility:hidden}
+
 @media (max-width:760px),(max-aspect-ratio:1/1){
  html,body{font-size:16px}
  #top{padding-left:14px;padding-right:8px;gap:4px}#top>*{flex:none}#arc{flex:1;min-width:40px;height:34px}
@@ -105,5 +112,6 @@ table{border-collapse:collapse;width:100%;font-size:14.5px}td,th{text-align:left
  .versus{font-size:32px}
  #cam{left:12px;bottom:calc(12px + env(safe-area-inset-bottom));width:104px;height:130px}#bub{max-width:calc(100vw - 146px);bottom:14px;font-size:16px}
 }
+@media (max-width:760px),(max-aspect-ratio:1/1){.bd-knob,body:has(#title:not([hidden])) .bd-knob{left:auto;right:12px;top:calc(60px + env(safe-area-inset-top));bottom:auto}.bd-pop,body:has(#title:not([hidden])) .bd-pop{left:auto;right:12px;top:calc(116px + env(safe-area-inset-top));bottom:auto;border-radius:14px 2px 14px 14px}.bd{left:0;right:0;top:auto;bottom:0;width:auto;max-height:54dvh;border-radius:0}.bd-line{--bd-say:400 17px/1.5 var(--body)}}
 @media (max-height:520px) and (min-aspect-ratio:1/1){#talk{width:min(430px,50vw);max-height:calc(100% - 60px)}#line{min-height:0;font-size:17px}#pick button{min-height:44px;padding:6px 14px}#cam{width:96px;height:118px}#title h1{font-size:56px}}
 @media (prefers-reduced-motion:reduce){*{transition:none!important}}

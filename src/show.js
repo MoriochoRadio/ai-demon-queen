@@ -9,6 +9,8 @@ class Show{
   this.castle=new K.Castle();this.scene=this.castle.scene;this.P=new CK.Person(CK.GEUMEUM);this.m=new CK.Motion(this.P);this.scene.add(this.P.group);this.m.place(0,0,YAW);this.m.pose='crossed';this.m.mood='haughty';
   this.cam=new T.PerspectiveCamera(30,1,.05,140);this.cam2=new T.PerspectiveCamera(20,1,.05,140);this.cur=null;this.view={k:'title'};this.free=null;this.inset=null;this.day=0;this.cr=[];this.S=null;this.pops=[];this.fx=[];this.bub=[];this.t=0;this.shake=0;this.lampShown=[0,0,0];this.crownOff=false;this.fxg=new T.Group();this.castle.field.add(this.fxg);this.runners=[];this.slow=0;this.low=false;
   this.home=null;}
+ // 옷 갈아입기: 몸을 새로 세우고 자세와 표정은 이어받음
+ redress(look){const old=this.P,was=this.m,P=this.P=new CK.Person(CK.geumeum(look)),m=this.m=new CK.Motion(P);this.scene.remove(old.group);old.group.traverse(o=>{if(o.geometry)o.geometry.dispose();});this.scene.add(P.group);this.rims=null;m.place(0,0,YAW);m.pose=was.pose;m.mood=was.mood;m.look=was.look;if(old.hiding)P.hide(true);for(let i=0;i<40;i++)m.update(1/60,{x:0,z:0});}
  size(w,h,dpr){this.w=w;this.h=h;this.dpr=dpr;this.r.setPixelRatio(dpr);this.r.setSize(w,h,false);if(this.ov){this.ov.width=w*dpr;this.ov.height=h*dpr;}CK.light.res.value.set(w*dpr,h*dpr);}
  // ---- 카메라 ----
  // 볼 것들의 점이 자유로운 자리(free)에 꼭 맞게 들어오도록 거리와 화면 밀기를 정함

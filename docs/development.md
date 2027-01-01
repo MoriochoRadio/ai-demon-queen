@@ -14,9 +14,10 @@
 | `src/lines.js`, `src/chat.js` | 그믐의 말. 문장은 미리 쓴 것, 빈칸은 실제 기록 |
 | `src/castle.js`, `src/creatures.js`, `src/show.js` | 성, 몬스터와 용사, 카메라와 효과(three.js) |
 | `src/flat.js` | 3D를 못 쓰는 기기를 위한 평면 화면. 주소 뒤에 `?flat`을 붙이면 볼 수 있습니다 |
+| `src/bond.js`, `bond.css` | 곁에 있기: 친밀도, 선물, 옷장, 눈 맞추기와 가위바위보. 믿음과 전투와는 따로 저장합니다. 세 게임이 같은 파일을 씁니다. 대사는 `src/bond-lines.js` |
 | `src/charm.js` | 말에 붙는 몸짓, 쓰다듬기와 볼 누르기, 기다릴 때의 버릇. 믿음과 전투는 읽기만 합니다 |
 | `src/main.js` | 하루의 흐름과 화면 |
-| `kit/` | 그믐을 그리고 움직이는 코드. `kit/geumeum.js`가 머리와 옷, `kit/moe.js`가 표정과 몸짓 모음입니다 |
+| `kit/` | 그믐을 그리고 움직이는 코드. `kit/geumeum.js`가 머리와 옷, `kit/moe.js`가 표정과 몸짓 모음, `kit/closet.js`가 장신구입니다 |
 | `data/` | 용사들의 첫 솜씨. 그믐의 두뇌는 백지에서 시작하므로 여기 없습니다 |
 
 전투는 씨앗이 같으면 똑같이 흘러갑니다. 그래서 화면이 밤을 보여 주는 동안 뒤에서 같은 밤을 먼저 치러 보고, 진 이유를 미리 찾아 둡니다.
@@ -27,6 +28,7 @@
 npm i --no-save jsdom
 node tests/rules.test.cjs      # 규칙과 배움, 말 14가지, 약 20초
 node tests/worker.test.cjs     # 뒤에서 도는 계산이 화면의 밤과 같은지
+node --test tests/bond.test.cjs  # 곁에 있기의 셈과 대사
 node tests/charm.test.cjs      # 표정과 몸짓 이름, 손길이 믿음을 안 건드리는지(three.js는 저장소 것)
 node tests/page.test.cjs 2     # 페이지를 통째로 열어 두 밤을 눌러 가며 넘겨 보기
 ```
