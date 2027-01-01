@@ -2,7 +2,7 @@
 (function(G){'use strict';
 const B=G.Battle,M=G.Mind,N=G.Nights,Rz=G.Raise,X=G.Lines,L=X.L,Snd=G.Sound,$=id=>document.getElementById(id),KEY='demon-queen-1';
 const quiet=G.matchMedia&&G.matchMedia('(prefers-reduced-motion:reduce)').matches;
-let show=null,g=null,speed=1,phase='boot',fast=false,skip=false,timer=0;
+const CK=G.CK;let show=null,charm=null,g=null,speed=1,phase='boot',fast=false,skip=false,timer=0;
 const sleep=ms=>new Promise(r=>setTimeout(r,G.TEST?0:ms)),pick=X.pick;
 // ---- 저장 ----
 const b64=f=>{const b=new Uint8Array(f.buffer,f.byteOffset,f.byteLength);let s='';for(let i=0;i<b.length;i+=8192)s+=String.fromCharCode.apply(null,b.subarray(i,i+8192));return btoa(s);},un=s=>{const t=atob(s),b=new Uint8Array(t.length);for(let i=0;i<t.length;i++)b[i]=t.charCodeAt(i);return new Float32Array(b.buffer);};
@@ -18,7 +18,7 @@ const sure=async(job,o,on)=>{try{return await work(job,o,on);}catch(e){wk=null;r
 // ---- 말하기 ----
 const talk=$('talk'),line=$('line'),next=$('next'),picks=$('pick'),extra=$('extra'),sayBox=$('say');
 let typing=null;
-function face(x){if(!x)return;const m=show.m;if(x.p)m.pose=x.p;if(x.m)m.mood=x.m;if(show.P.hide)show.P.hide(!!x.h);if(x.a)try{m.play(x.a);}catch(e){}}
+function face(x){if(!x)return;const m=show.m;if(x.p)m.pose=x.p;if(x.m)m.mood=x.m;if(show.P.hide)show.P.hide(!!x.h);if(x.a)try{m.play(x.a);if(CK.MOODS[x.m])m.flashT=0;}catch(e){}else if(charm)charm.line(x);}
 function type(t){return new Promise(ok=>{clearInterval(typing&&typing.id);if(quiet||G.TEST){line.textContent=t;ok();return;}let i=0;const end=()=>{clearInterval(typing.id);line.textContent=t;show.m.talk=0;typing=null;ok();};const on=document.createTextNode(''),off=document.createElement('span');off.style.visibility='hidden';off.textContent=t;line.textContent='';line.append(on,off);/* 남은 글자의 자리를 미리 비워 둠 */typing={id:setInterval(()=>{i+=1;on.data=t.slice(0,i);off.textContent=t.slice(i);if(i%3===0)show.m.talk=.16;if(i>=t.length)end();},26),end};});}
 // 한마디. choices가 있으면 고를 때까지, 없으면 '다음'을 누를 때까지 기다림
 async function say(x,o){o=o||{};talk.hidden=false;$('who').textContent=o.who||'그믐';sayBox.classList.toggle('plain',!!o.plain);picks.textContent='';picks.className=o.two?'two':'';const go=!o.choices&&!o.hold;next.textContent=o.next||'다음';next.hidden=!go;next.classList.add('wait');face(x);const p=type(x.t);layout();if(!o.choices){await p;if(!go)return;next.classList.remove('wait');layout();await new Promise(ok=>{G._next=()=>{G._next=null;next.classList.add('wait');Snd.play('tap');ok();};});return;}
@@ -59,7 +59,11 @@ async function night(){talk.hidden=true;phase='fight';document.body.classList.ad
  lastSay=0;seen={};told={};await new Promise(ok=>{done=ok;});$('fast').hidden=true;speed=1;await sleep(900);return morning();}
 let lastSay=0,seen={},told={},bubT=0;
 function bubble(t,s){const b=$('bub');b.textContent=t;b.classList.add('on');bubT=s||2.2;show.m.talk=.5;}
-function cry(k,o){const now=show.t;if((seen[k]||-9)>now-7||lastSay>now-(o&&o.hi?.8:2.4))return;seen[k]=lastSay=now;let t=pick(L.b[k]);if(o&&o.b)t=t.replace(/\{b\}/g,o.b);bubble(t);if(o&&o.f)face(o.f);}
+function cry(k,o){const now=show.t;if((seen[k]||-9)>now-7||lastSay>now-(o&&o.hi?.8:2.4))return;seen[k]=lastSay=now;let t=pick(L.b[k]);if(o&&o.b)t=t.replace(/\{b\}/g,o.b);bubble(t);if(o&&o.f)face(charm?charm.cry(k,o.f):o.f);}
+// 손길과 혼잣말: 머리 옆에 뜨는 작은 말풍선. 이야기 상자의 말은 건드리지 않음
+let asideT=0;function aside(t){if(phase==='fight'||phase==='dream'){if(!$('cam').hidden)bubble(t,2.4);return;}const b=$('aside'),h=charm.head();if(!h)return;b.textContent=t;const w=b.offsetWidth,H=b.offsetHeight,L=h.x-h.r*1.15-w,top=clampN(h.y-h.r*1.1-H*.4,56,innerHeight-H-8);b.style.left=clampN(L,8,innerWidth-w-8)+'px';b.style.top=top+'px';b.classList.add('on');asideT=2.2+t.length*.07;if(!typing)show.m.talk=.7;}
+const clampN=(x,a,b)=>Math.max(a,Math.min(b,x));
+function hands(){let hold=null;const on=e=>/^(gl|ov)$/.test(e.target.id)||e.target===document.body;addEventListener('pointerdown',e=>{charm.wake();if(e.button||!on(e))return;const h=charm.hit(e.clientX,e.clientY);if(h){hold=h.k;charm.touch(h,g,phase);}});addEventListener('pointermove',e=>{const h=on(e)?charm.hit(e.clientX,e.clientY):null;document.body.style.cursor=h?'grab':'';if(hold==='pat'&&h&&h.k==='pat')charm.stroke();});for(const k of ['pointerup','pointercancel'])addEventListener(k,()=>{hold=null;});addEventListener('keydown',()=>charm.wake());}
 function react(ev){const S=rec.S;for(const e of ev){const U=S.U;
  if(e.k==='cast'){Snd.play(['hand','star','veil','call'][e.a]);const rk=(g.rules||[]).findIndex(r=>r.sp===e.a&&r.tk===U[e.b].kind&&N.seenAt(S,r));if(rk>=0&&told.k!==rk){told.k=rk;show.pop(e.b,'배운 대로!','#ffe08a',1);cry('learned',{hi:1,f:{m:'smug',p:'command'}});}cry(['hand','star','veil','call'][e.a],{f:{m:'bark',p:'command'}});}
  else if(e.k==='hit')Snd.play('hit');else if(e.k==='slam'){Snd.play('slam');cry('slam',{f:{m:'laugh',p:'cheer'}});}else if(e.k==='boom')Snd.play('boom');else if(e.k==='heal')Snd.play('heal');
@@ -118,9 +122,9 @@ let last=0,slowN=0;function frame(now){requestAnimationFrame(frame);if(document.
  if(raw>40&&raw<400)slowN++;else slowN=Math.max(0,slowN-.5);if(slowN>50&&(show.q||1)>.6){show.q=(show.q||1)*.8;slowN=0;resize();}
  loop(dt);show.render();}
 function loop(dt){if(phase==='fight'&&rec&&done){const n=speed;for(let k=0;k<n;k++)react(show.play(dt));moonArc(Math.min(1,rec.S.t/B.NIGHT));if(rec.S.over){const f=done;done=null;f();}}if(film&&phase!=='fight'){const f=film,S=f.r.S;if(S.over||S.t>=f.end){f.pause+=dt;if(f.pause>.9)f.mk();}else for(const e of show.play(dt*f.speed))if(e.k==='think'&&rec)track(S);}
- if(bubT>0&&(bubT-=dt)<=0)$('bub').classList.remove('on');show.update(dt);}
+ if(bubT>0&&(bubT-=dt)<=0)$('bub').classList.remove('on');if(asideT>0&&((asideT-=dt)<=0||show.view.k!=='her'&&show.view.k!=='title'))$('aside').classList.remove('on');if(charm)charm.tick(dt,g,phase,!talk.hidden&&!typing);show.update(dt);}
 async function boot(){hire();const D=G.BRAINS;moonArc(0);try{if(G.FORCE_FLAT||/[?&]flat/.test(location.search))throw new Error('flat');await G.CK.load();show=new G.Show($('gl'),$('ov'));show.insetOK=true;}catch(e){if(G.TEST&&!G.FORCE_FLAT)console.error(e);show=new G.Flat($('gl'),$('ov'));await show.ready;document.body.classList.add('flat');}
- show.calm=quiet;show.label=label;G.FONT="Dodum,sans-serif";G.FONT_D="Hahmlet,serif";phase='title';face({m:'haughty',p:'hips'});show.idle([0,1,2,3,4,5]);show.go({k:'title'},true);resize();const s=load();if(s){$('cont').hidden=false;$('cont').textContent=`${X.nightName(s.night)}부터 이어서`;document.body.classList.add('has-save');}$('load').textContent='';document.body.classList.remove('boot');
+ show.calm=quiet;show.label=label;charm=new G.Charm(show,aside);hands();G.FONT="Dodum,sans-serif";G.FONT_D="Hahmlet,serif";phase='title';face({m:'haughty',p:'hips'});show.idle([0,1,2,3,4,5]);show.go({k:'title'},true);resize();const s=load();if(s){$('cont').hidden=false;$('cont').textContent=`${X.nightName(s.night)}부터 이어서`;document.body.classList.add('has-save');}$('load').textContent='';document.body.classList.remove('boot');
  $('start').onclick=()=>{const b=$('start');if(!$('cont').hidden&&!b.dataset.sure){b.dataset.sure=1;b.textContent='정말 처음부터? 지금 그믐은 지워져요';Snd.play('tap');return;}begin(false).catch(oops);};$('cont').onclick=()=>begin(true).catch(oops);$('note').onclick=book;$('snd').onclick=()=>{Snd.set(!Snd.on);$('snd').setAttribute('aria-pressed',Snd.on);};$('fast').onclick=()=>{speed=speed===1?2:speed===2?4:1;$('fast').textContent=speed===1?'빠르게':speed===2?'더 빠르게':'보통으로';};
  requestAnimationFrame(t=>{last=t;frame(t);});}
 G.Game={get state(){return g;},get phase(){return phase;},get show(){return show;},loop,book,set speed(v){speed=v;},boot};

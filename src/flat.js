@@ -2,11 +2,12 @@
 (function(G){'use strict';
 const B=G.Battle,CK=G.CK,{clamp,mix}=CK;
 // 그림은 3D 장면을 tools/portraits.cjs로 미리 찍어 둔 것
-const PIC={sad:'sad',teary:'sad',tearup:'sad',triumph:'joy',laugh:'joy',smile:'smile',proud:'joy',tsun:'tsun',pout:'tsun',shy:'shy',dere:'dere',bark:'bark',fume:'bark',shock:'shock',asleep:'sleep',haughty:'haughty',smug:'haughty',regal:'regal',ponder:'think',focus:'focus',curious:'think',calm:'haughty'};
+const PIC={sad:'sad',teary:'sad',tearup:'sad',triumph:'joy',laugh:'joy',smile:'smile',proud:'joy',tsun:'tsun',pout:'tsun',shy:'shy',dere:'dere',bark:'bark',fume:'bark',shock:'shock',asleep:'sleep',haughty:'haughty',smug:'haughty',regal:'regal',ponder:'think',focus:'focus',curious:'think',calm:'haughty',
+ wink:'smile',sparkle:'joy',giggle:'joy',bashful:'shy',melt:'dere',fluster:'shy',plead:'sad',jito:'tsun',yawn:'think',drowsy:'think',dazed:'shock',touched:'dere',determined:'focus',mischief:'haughty',surprise:'shock',squeeze:'shock',sleepy:'think'};
 const TOP=[.62,.52,.62,.42,.45,.44,.55,.48,.58,.66,.55,.50]; // 그림에서 발부터 머리 끝까지
 const IW=1600,IH=900,IX=536; // 그림 크기와 그믐이 선 자리
 class Flat{
- constructor(cv,ov){this.cv=ov;this.g=ov.getContext('2d');cv.style.display='none';this.m={pose:'',mood:'haughty',talk:0,play(){}};this.P={hide:v=>{this.hid=v;}};this.view={k:'title'};this.cr=[];this.t=0;this.pops=[];this.order=[];this.day=0;this.img={};this.floor=G.Castle?G.Castle.floorCanvas():null;this.insetOK=true;
+ constructor(cv,ov){this.cv=ov;this.g=ov.getContext('2d');cv.style.display='none';this.m={pose:'',mood:'haughty',talk:0,flashT:0,play(){},flash(k,s){this.flashMood=k;this.flashT=s;}};this.P={hide:v=>{this.hid=v;}};this.view={k:'title'};this.cr=[];this.t=0;this.pops=[];this.order=[];this.day=0;this.img={};this.floor=G.Castle?G.Castle.floorCanvas():null;this.insetOK=true;
   this.busy={};const get=k=>this.get(k);this.ready=Promise.all([innerWidth>760&&innerWidth>=innerHeight?'title-wide':'title-tall','haughty','cast'].map(get)).then(()=>{const L=[];for(const k of new Set([...Object.values(PIC),'cape']))L.push(k+'-day',k);(async()=>{for(const k of L)if(k!=='sleep-day')await get(k);for(let i=0;i<6;i++)await get('pet'+i);})();});}
  get(k){return this.busy[k]=this.busy[k]||new Promise(ok=>{const i=new Image();i.onload=()=>{this.img[k]=i;ok();};i.onerror=()=>ok();i.src='img/'+k+'.webp';});}
  size(w,h,d){this.w=w;this.h=h;this.d=Math.min(2,d);this.cv.width=w*this.d;this.cv.height=h*this.d;}
@@ -20,8 +21,8 @@ class Flat{
  pop(i,txt,c,big){const u=this.S.U[i];this.pops.push({x:u.x,y:u.y,t:0,txt,c,big});}
  play(dt){const S=this.S,out=[];if(!S||!this.rec)return out;this.acc+=dt;while(this.acc>=B.DT){this.acc-=B.DT;if(S.over)break;if(S.k%G.Mind.STEP===0){this.rec.step();out.push({k:'think'});}this.prev=S.U.map(u=>[u.x,u.y]);B.tick(S);}
   while(this.evi<S.ev.length){const e=S.ev[this.evi++];out.push(e);if(e.k==='hit'&&e.v>=6)this.pop(e.b,Math.round(e.v),e.b>=4?'#ffe08a':'#ff9aa5');else if(e.k==='ko')this.pop(e.b,e.b>=4?'항복!':'에구…','#fff3d0',1);else if(e.k==='heal')this.pop(e.b,'+'+Math.round(e.v),'#a8f0c0');}return out;}
- update(dt){this.t+=dt;for(let i=this.pops.length-1;i>=0;i--){const p=this.pops[i];p.t+=dt;if(p.t>1)this.pops.splice(i,1);}}
- now(){const n=this.hid?'cape':PIC[this.m.mood]||'haughty',d=this.day>.5?'-day':'',I=this.img;this.get(n+(n==='sleep'?'':d));return I[n+d]||I[n]||I['haughty'+d]||I.haughty;}
+ update(dt){this.t+=dt;this.m.flashT=Math.max(0,this.m.flashT-dt);this.m.talk=Math.max(0,this.m.talk-dt);for(let i=this.pops.length-1;i>=0;i--){const p=this.pops[i];p.t+=dt;if(p.t>1)this.pops.splice(i,1);}}
+ now(){const n=this.hid?'cape':PIC[this.m.flashT>0?this.m.flashMood:this.m.mood]||'haughty',d=this.day>.5?'-day':'',I=this.img;this.get(n+(n==='sleep'?'':d));return I[n+d]||I[n]||I['haughty'+d]||I.haughty;}
  // 작은 얼굴 창
  face(g,x,y,w,h){const i=this.now();if(!i)return;const sh=330,sw=sh*w/h;g.drawImage(i,IX-sw/2,66,sw,sh,x,y,w,h);}
  // 넓은 그림을 화면에 꽉 차게, 그믐이 빈자리 한가운데 오도록

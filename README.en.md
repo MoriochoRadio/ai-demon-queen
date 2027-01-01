@@ -55,6 +55,7 @@ By day you teach one of charge, hold, trickery, care or magic, and befriend a mo
 | **Someone teaching** | Choose the day's lesson and give one hint before night falls. If you are not close yet, she may not listen |
 | **Someone watching** | Watch the night battle, and after a loss see the moment it fell apart and the version done differently |
 | **Someone talking to her** | After a loss, choose to comfort, scold, review together or cheer on. Number keys (1 – 9), space and enter also work |
+| **Someone patting her** | Pat her head or poke her cheek and the reaction depends on trust. It changes neither trust nor battles |
 
 ## 3. How I built it
 
@@ -102,7 +103,7 @@ flowchart LR
 | Grows&nbsp;as&nbsp;raised | Most frequent order over the last seven nights: charge **front yard 94%** · hold **before the throne 72%** · care **corridors 68%** · trickery **chasing heroes 64%** (14 nights each, 3 seeds) |
 | Tactics&nbsp;notebook | 48 tactics from 80 lost nights. Refighting from just before it fell apart: **34 → 50%**; from the start against the same heroes: 33 → 38%. Overall skill comes from dream practice |
 | Heroes&nbsp;learn&nbsp;too | If Geumeum rests while the heroes practice eight nights, her win rate drops from 56% to 35%; after four nights of practice by her alone it is 59% (mean of 4 seeds) |
-| Automated&nbsp;tests | **14 tests of rules and learning pass**, and so does the test that background work matches the night on screen (Node 22, 2026-12-31). 2 test files that open the page need an install and were not run in this cleanup |
+| Automated&nbsp;tests | **14 tests of rules and learning pass**, and so does the test that background work matches the night on screen, the expression and gesture tests, and the test that plays two nights on the page (Node 24, 2027-01-01). The test that photographs the 3D screen needs an install and was not run this time |
 
 > [!WARNING]
 > **Limits** — Every raising measurement used simulated players that choose in a fixed way, not people. In about half of the lost nights no working tactic is found, and she says so. Heroes are a little stronger on the first night, and it was lost 13 times out of 15. The browser used for this cleanup cannot run 3D, so how smoothly it moves was not seen, and sound and real phones were not checked either.
